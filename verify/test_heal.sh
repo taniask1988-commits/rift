@@ -203,8 +203,12 @@ expect "event rotation.observed exit_ip" "$(event_field "$T/ours.jsonl" rotation
 # wall (GitHub run 53088972289, call 40). The heal must move to the next
 # rotation, bounce again and verify there. The first rotation comes from a
 # trigger 2 s in; every later one is requested by the probe that answers wall
-# (FAKE_WALL_ROTATES), as the real app rotates when it sees the limit. The
-# template gives up on the first exit and loses the call.
+# (FAKE_WALL_ROTATES) and has landed before that probe's answer returns, so the
+# next rotation is always there while the heal is still on the walled exit: a
+# heal that re-reads its baseline per exit misses it every time (seed
+# heal-reexit-without-rotation), where a rotation that landed at a random moment
+# after the answer let that defect through by timing.
+# The template gives up on the first exit and loses the call.
 run_env "$UPSTREAM" "$T/up.jsonl" wall ok; up_rc=$?
 ( sleep 2; : > "$T/rotate-now" ) &
 TRIGGER_PID=$!
@@ -315,7 +319,9 @@ run_env "$OURS" "$T/ours.jsonl" other ok >/dev/null 2>&1
 expect "no proxyUrl in events" "$(grep -c 'proxyUrl\|wazi:wazi@' "$T/ours.jsonl")" "0"
 
 echo "=== $PASS expectations hold, $FAIL failed ==="
-if [ "$FAIL" -ne 0 ]; then
+# The runs a failure left behind are printed for a person at a terminal and on
+# CI; a seeded red run keeps only its failing lines.
+if [ "$FAIL" -ne 0 ] && { [ -t 1 ] || [ "${CI:-}" = "true" ]; }; then
   # The last six runs, newest first, as each left the fake machine.
   printf '%s\n' "$LAST_RUNS_LIST" | head -6 | while IFS= read -r cap; do
     echo "--- run $(basename "$cap") ---"

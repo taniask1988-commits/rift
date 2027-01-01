@@ -17,6 +17,19 @@ set -uo pipefail
 FAKE_VERDICTS="${FAKE_VERDICTS:-/nonexistent}"
 FAKE_LOG="${FAKE_LOG:-/tmp/fake-engine.log}"
 
+newest_rotation() {  # the time of the newest rotation in the fake ledger, 0 when there is none
+  python3 -c '
+import json, sys
+try:
+    with open(sys.argv[1]) as handle:
+        state = json.load(handle)
+    stamps = [item["at"] for item in state.get("history") or [] if isinstance(item.get("at"), int)]
+    print(max(stamps) if stamps else 0)
+except Exception:
+    print(0)
+' "${FAKE_EGRESS_JSON:-/nonexistent}" 2>/dev/null || echo 0
+}
+
 case "${1:-}" in
   --version) echo "opencode v3.0.0"; exit 0 ;;
   service)
@@ -46,10 +59,18 @@ case "$verdict" in
     esac
     exit 0 ;;
   wall)
-    # With FAKE_WALL_ROTATES the engine's wall answer makes the app rotate, as
-    # the real app does when its watchdog sees the limit: the next rotation is
-    # requested by the probe that needs it, not by a clock.
-    [ -n "${FAKE_WALL_ROTATES:-}" ] && [ -n "${FAKE_ROTATE_TRIGGER:-}" ] && : > "$FAKE_ROTATE_TRIGGER"
+    # With FAKE_WALL_ROTATES a wall answer comes with the rotation it triggers
+    # already in the ledger. The engine asks the fake app to rotate (the trigger
+    # file, see fake_app.sh) and answers only after the rotation has landed, as
+    # the real app rotates when its watchdog sees the limit. The heal therefore
+    # meets the next rotation while it is still on the exit that answered with
+    # the wall, which is the order a heal must carry its baseline across. An
+    # answer that returned before the rotation landed left that order to timing.
+    if [ -n "${FAKE_WALL_ROTATES:-}" ] && [ -n "${FAKE_ROTATE_TRIGGER:-}" ]; then
+      before="$(newest_rotation)"; : > "$FAKE_ROTATE_TRIGGER"
+      waited=0
+      while [ "$(newest_rotation)" -le "$before" ] && [ "$waited" -lt 100 ]; do sleep 0.1; waited=$((waited+1)); done
+    fi
     printf '\033[91m\033[1mError: \033[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.\n' >&2
     exit 1 ;;
   err:*) printf '%s\n' "${verdict#err:}" >&2; exit 1 ;;

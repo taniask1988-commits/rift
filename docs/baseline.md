@@ -321,7 +321,10 @@ two outputs with labels removed; its verdict and the gap it named are in
 
 - A 150-call sandbox PASS on the final commit: the sandbox's exit pool was exhausted
   (above). The final commit's 150-call proof is the GitHub run.
-- Three walled exits in a row on the real app (the exit budget): proven on the fakes only.
+- A call that meets three walled exits in a row and is then recovered by the
+  second heal, on the real app: the three walled exits were met once on a runner
+  (`53129260847`, call 136, lost); the second-heal recovery is proven on the fakes
+  only (`test_smoke_harness.sh` H9).
 - The agent-task workflow was not re-run in phase 1; its wall detection now goes through
   the pattern table, checked by `test_patterns.sh`, not by a live run.
 - A cold-start receipt on a release tag, until the `phase-1` tag's workflow run; the
