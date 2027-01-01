@@ -1,0 +1,17 @@
+# red run for evidence-precondition-cap, seeded by scripts/seed_red.py from 9e96159
+# defect: the call-count cap is removed (an absurd count is looped over)
+# file: scripts/smoke_evidence.py
+# command (in a git-archive copy): python3 -I verify/properties_evidence.py
+# exit: 1
+FAIL evidence-precondition-cap (exit 1): FAIL (1):
+model states visited: 27864 (expected 27864)
+  state          27864 checks
+  transition     27864 checks
+  precondition       5 checks
+  postcondition  27864 checks
+  invariant      27864 checks
+  liveness       27865 checks
+  sampled text    20000 cases (level sampled, seed 20261231)
+properties: 6 kinds, exhaustive over 27864 states, 20000 sampled texts
+FAIL (1):
+  precondition: a call count above 1000 must be refused

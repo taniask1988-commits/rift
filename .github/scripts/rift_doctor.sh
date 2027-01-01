@@ -148,7 +148,7 @@ check_shims() {
   done
   [ -f "$base/photon-node/photon_rs_bg.wasm" ] || missing=$((missing+1))
   if [ "$missing" -eq 0 ]; then
-    record "shims" ok "5 shim paths and photon_rs_bg.wasm under $base"
+    record "shims" ok "5 shimmed engine paths and the WASM shim are present under $base"
   else
     record "shims" fail "$missing shim path(s) missing under $base" "run install_wazi_cli.sh"
   fi
@@ -186,7 +186,7 @@ try:
 except OSError:
     sys.exit(1)
 a = s.get("active") or {}; b = s.get("buckets") or {}
-print("routing=%s autoRotate=%s transport=%s exit_ip=%s burned_buckets=%d" % (
+print("routing=%s autoRotate=%s transport=%s exit_ip=%s burned_exits=%d" % (
     s.get("routing"), s.get("autoRotate"), a.get("transport") or "direct", a.get("ip") or "-",
     sum(1 for x in b.values() if x.get("reason") == "quota")))
 ' "$EGRESS_JSON" 2>/dev/null)"
@@ -208,7 +208,7 @@ check_gateway() {
   if [ "$code" = "200" ]; then
     record "gateway" ok "carries traffic on 127.0.0.1:${port}"
   else
-    record "gateway" fail "no upstream: HTTP ${code:-000} through 127.0.0.1:${port}" "the app has no healthy exit; wait for its rotation or bash .github/scripts/start_wazi_app.sh heal"
+    record "gateway" fail "no upstream: HTTP ${code:-000} through 127.0.0.1:${port}" "the app has no healthy exit; wait for its rotation or bash $SCRIPT_DIR/start_wazi_app.sh heal"
   fi
 }
 
@@ -226,9 +226,11 @@ check_probe() {
   if grep -q "FC_OK" "$out" 2>/dev/null; then
     record "probe" ok "answered FC_OK in ${secs}s"
   elif { cat "$out" "$err"; } | grep -qiE 'free usage limit|provider\.free-limit'; then
-    record "probe" fail "free-tier window exhausted on the current exit (${secs}s)" "bash .github/scripts/start_wazi_app.sh heal"
+    record "probe" fail "free-tier window exhausted on the current exit (${secs}s)" \
+      "bash $SCRIPT_DIR/start_wazi_app.sh heal  (waits for a fresh exit, bounces the app, probes again; the egress line says how many exits the app holds as burned)"
   else
-    record "probe" fail "no answer in ${secs}s (exit ${rc})" "bash .github/scripts/start_wazi_app.sh bounce, then probe again"
+    record "probe" fail "no answer in ${secs}s (exit ${rc})" \
+      "bash $SCRIPT_DIR/start_wazi_app.sh bounce, then run the doctor again"
   fi
   rm -f "$out" "$err"
 }
