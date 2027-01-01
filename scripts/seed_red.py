@@ -23,7 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROPS = "python3 -I verify/properties_evidence.py"
-HEAL = "bash verify/test_heal.sh"
+HEAL = f"UPSTREAM_START_SCRIPT={ROOT}/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh"
+DOCTOR = "bash verify/test_doctor.sh"
 PATTERNS = "bash verify/test_patterns.sh"
 EVENTS = "python3 -I scripts/test_events_evidence.py"
 
@@ -31,6 +32,7 @@ VERIFIER = "scripts/smoke_evidence.py"
 LIFECYCLE = ".github/scripts/start_wazi_app.sh"
 PATTERN_TABLE = ".github/scripts/rift_patterns.sh"
 EVENTS_VALIDATOR = "scripts/events_evidence.py"
+LIFECYCLE_DOCTOR = ".github/scripts/rift_doctor.sh"
 
 # id, file, what the defect is, old text, new text, check command
 DEFECTS = [
@@ -91,6 +93,11 @@ DEFECTS = [
          what="a bare 429 counts as the wall",
          old="""RIFT_RE_QUOTA_429='(429|rate[ _-]?limit).{0,80}(free|quota)|(free|quota).{0,80}(429|rate[ _-]?limit)'""",
          new="""RIFT_RE_QUOTA_429='(429|rate[ _-]?limit)'  # SEEDED: bare 429 counts"""),
+    # phase 1: the doctor
+    dict(id="doctor-blind-staged-copy", file=LIFECYCLE_DOCTOR, cmd=DOCTOR,
+         what="the doctor accepts any staged copy without comparing hashes",
+         old='  a="$(sha "$staged")"; b="$(sha "$APP_CLI")"\n  if [ -n "$a" ] && [ "$a" = "$b" ]; then',
+         new='  a="$(sha "$staged")"; b="$(sha "$APP_CLI")"\n  if true; then  # SEEDED: hash never compared'),
     # phase 1: the events validator
     dict(id="events-false-verified", file=EVENTS_VALIDATOR, cmd=EVENTS,
          what="the validator accepts heal.verified without an answering probe",

@@ -57,7 +57,7 @@ done
 
 RESULTS=()   # "name|status|detail|fix"
 FAILED=0
-WANTED() { [ -z "$ONLY" ] || case ",$ONLY," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
+WANTED() { [ -z "$ONLY" ] || case ",$ONLY," in *",${1// /-},"*) return 0 ;; *) return 1 ;; esac; }
 
 record() {  # record <name> <ok|fail|skip> <detail> [fix]
   RESULTS+=("$1|$2|$3|${4:-}")

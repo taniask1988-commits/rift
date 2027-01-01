@@ -11,8 +11,15 @@ set -u
 # fake egress.json and remove the trigger. A file, not an environment variable, so
 # a test can fire a rotation while the app is already running.
 if [ -n "${FAKE_ROTATE_TRIGGER:-}" ] && [ -f "${FAKE_EGRESS_JSON:-/nonexistent}" ]; then
+  # This shell's pid is the app's pid for its whole life (exec keeps the pid).
+  FAKE_APP_PID="$BASHPID"
   (
-    while [ ! -e "$FAKE_ROTATE_TRIGGER" ]; do sleep 0.5; done
+    # Stop watching when the app process that started us is gone, and take the
+    # trigger with an atomic mv so that, if older watchers are still alive,
+    # exactly one of them rotates.
+    while [ ! -e "$FAKE_ROTATE_TRIGGER" ] && kill -0 "$FAKE_APP_PID" 2>/dev/null; do sleep 0.5; done
+    kill -0 "$FAKE_APP_PID" 2>/dev/null || exit 0
+    mv "$FAKE_ROTATE_TRIGGER" "$FAKE_ROTATE_TRIGGER.taken" 2>/dev/null || exit 0
     python3 - "$FAKE_EGRESS_JSON" <<'PY'
 import json, sys, time
 path = sys.argv[1]
@@ -22,7 +29,7 @@ state.setdefault("history", []).append({"at": int(time.time() * 1000), "transpor
 state["active"] = {"transport": "fake", "ip": "203.0.113.1"}
 json.dump(state, open(path, "w"))
 PY
-    rm -f "$FAKE_ROTATE_TRIGGER"
+    rm -f "$FAKE_ROTATE_TRIGGER.taken"
   ) &
 fi
 exec -a "ai.wazicode-fake --no-sandbox" sleep 600
