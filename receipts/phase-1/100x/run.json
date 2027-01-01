@@ -7,6 +7,11 @@
       "kind": "properties",
       "status": "pass",
       "summary": "71 heal, 36 harness, 34 pattern and 14 doctor expectations, 24 validator tests and the 27,864-state model pass; 29 of 29 seeded defects turn a check red"
+    },
+    {
+      "kind": "properties",
+      "status": "pass",
+      "summary": "71 heal, 42 harness, 42 pattern and 23 doctor expectations, 29 validator tests, the heal model on 413,336 runs and the verifier model on 27,864 states pass; 39 of 39 seeded defects turn a check red"
     }
   ]
 }

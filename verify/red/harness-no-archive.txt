@@ -1,4 +1,4 @@
-# red run for harness-no-archive, seeded by scripts/seed_red.py from bbcc084
+# red run for harness-no-archive, seeded by scripts/seed_red.py from 3a00c60
 # defect: an older run's evidence stays in the folder and is mixed into the new run (phase-0 finding F5)
 # file: .github/scripts/wazi_quota_smoke.sh
 # command (in a git-archive copy): bash verify/test_smoke_harness.sh
@@ -18,5 +18,5 @@ H6 archive: an older run's evidence is moved aside first (finding F5)
   FAIL old events kept in the archive: got '', want '1'
 H7 events blocked: the run cannot write its event log, so it is not PASS
 === 37 expectations hold, 5 failed ===
-cat: '/tmp/rift-harness-test.ZoTYjF/archive/*-previous/summary.txt': No such file or directory
-grep: /tmp/rift-harness-test.ZoTYjF/archive/*-previous/events.jsonl: No such file or directory
+cat: '/tmp/rift-harness-test.UpJBbZ/archive/*-previous/summary.txt': No such file or directory
+grep: /tmp/rift-harness-test.UpJBbZ/archive/*-previous/events.jsonl: No such file or directory

@@ -1,4 +1,4 @@
-# red run for events-exits-mismatch, seeded by scripts/seed_red.py from bbcc084
+# red run for events-exits-mismatch, seeded by scripts/seed_red.py from 3a00c60
 # defect: the validator accepts an exits count that disagrees with the bounces logged
 # file: scripts/events_evidence.py
 # command (in a git-archive copy): python3 -I scripts/test_events_evidence.py
@@ -41,11 +41,11 @@ test_live_events_file_when_present (__main__.RealEvents.test_live_events_file_wh
 FAIL: test_exits_that_disagree_with_the_bounces_are_refused (__main__.PlantedCase.test_exits_that_disagree_with_the_bounces_are_refused)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/red-events-exits-mismatch-ge_xcfef/scripts/test_events_evidence.py", line 196, in test_exits_that_disagree_with_the_bounces_are_refused
+  File "/tmp/red-events-exits-mismatch-_gw_0uo7/scripts/test_events_evidence.py", line 196, in test_exits_that_disagree_with_the_bounces_are_refused
     self.assertTrue(any("says exits=1 but 2 bounce(s)" in p for p in problems), problems)
 AssertionError: False is not true : []
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.149s
+Ran 29 tests in 0.173s
 
 FAILED (failures=1)

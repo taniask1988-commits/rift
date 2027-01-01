@@ -1,4 +1,4 @@
-# red run for harness-events-incomplete, seeded by scripts/seed_red.py from bbcc084
+# red run for harness-events-incomplete, seeded by scripts/seed_red.py from 3a00c60
 # defect: a run whose event log is incomplete still says PASS
 # file: .github/scripts/wazi_quota_smoke.sh
 # command (in a git-archive copy): bash verify/test_smoke_harness.sh

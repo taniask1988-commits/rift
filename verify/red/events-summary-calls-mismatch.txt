@@ -1,4 +1,4 @@
-# red run for events-summary-calls-mismatch, seeded by scripts/seed_red.py from bbcc084
+# red run for events-summary-calls-mismatch, seeded by scripts/seed_red.py from 3a00c60
 # defect: the validator accepts a summary whose attempted count disagrees with the calls logged
 # file: scripts/events_evidence.py
 # command (in a git-archive copy): python3 -I scripts/test_events_evidence.py
@@ -41,11 +41,11 @@ test_live_events_file_when_present (__main__.RealEvents.test_live_events_file_wh
 FAIL: test_attempted_that_disagrees_with_the_calls_is_refused (__main__.PlantedCase.test_attempted_that_disagrees_with_the_calls_is_refused)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/red-events-summary-calls-mismatch-g1w841w1/scripts/test_events_evidence.py", line 237, in test_attempted_that_disagrees_with_the_calls_is_refused
+  File "/tmp/red-events-summary-calls-mismatch-njtvuqeq/scripts/test_events_evidence.py", line 237, in test_attempted_that_disagrees_with_the_calls_is_refused
     self.assertTrue(any("but 25 call(s) have a first attempt" in p for p in problems), problems)
 AssertionError: False is not true : []
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.193s
+Ran 29 tests in 0.157s
 
 FAILED (failures=1)

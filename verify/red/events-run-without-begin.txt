@@ -1,4 +1,4 @@
-# red run for events-run-without-begin, seeded by scripts/seed_red.py from bbcc084
+# red run for events-run-without-begin, seeded by scripts/seed_red.py from 3a00c60
 # defect: the validator accepts a run whose run.begin line never landed
 # file: scripts/events_evidence.py
 # command (in a git-archive copy): python3 -I scripts/test_events_evidence.py
@@ -41,11 +41,11 @@ test_live_events_file_when_present (__main__.RealEvents.test_live_events_file_wh
 FAIL: test_a_run_without_its_begin_is_refused (__main__.PlantedCase.test_a_run_without_its_begin_is_refused)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/red-events-run-without-begin-jtdzhtup/scripts/test_events_evidence.py", line 216, in test_a_run_without_its_begin_is_refused
+  File "/tmp/red-events-run-without-begin-p0iq1j0w/scripts/test_events_evidence.py", line 216, in test_a_run_without_its_begin_is_refused
     self.assertTrue(any("first event is not run.begin" in p for p in problems), problems)
 AssertionError: False is not true : ['0 run.begin events in one log']
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.162s
+Ran 29 tests in 0.158s
 
 FAILED (failures=1)

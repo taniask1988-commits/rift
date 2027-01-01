@@ -1,4 +1,4 @@
-# red run for events-wall-no-rotation, seeded by scripts/seed_red.py from bbcc084
+# red run for events-wall-no-rotation, seeded by scripts/seed_red.py from 3a00c60
 # defect: the validator accepts a second probe on a walled exit with no new rotation in between
 # file: scripts/events_evidence.py
 # command (in a git-archive copy): python3 -I scripts/test_events_evidence.py
@@ -41,11 +41,11 @@ test_live_events_file_when_present (__main__.RealEvents.test_live_events_file_wh
 FAIL: test_wall_probe_followed_by_a_probe_without_a_rotation_is_refused (__main__.PlantedCase.test_wall_probe_followed_by_a_probe_without_a_rotation_is_refused)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/red-events-wall-no-rotation-b525ni7l/scripts/test_events_evidence.py", line 189, in test_wall_probe_followed_by_a_probe_without_a_rotation_is_refused
+  File "/tmp/red-events-wall-no-rotation-ayu8b1b7/scripts/test_events_evidence.py", line 189, in test_wall_probe_followed_by_a_probe_without_a_rotation_is_refused
     self.assertTrue(any("without a new rotation" in p for p in problems), problems)
 AssertionError: False is not true : []
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.153s
+Ran 29 tests in 0.175s
 
 FAILED (failures=1)

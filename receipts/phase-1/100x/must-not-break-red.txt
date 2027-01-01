@@ -1,63 +1,52 @@
-# the same checks with one planted defect at a time (scripts/seed_red.py on the final tree)
-red       evidence-state: exit 1 — FAIL (96):
-red       evidence-transition: exit 1 — FAIL (12):
-red       evidence-precondition: exit 1 — FAIL (1):
-red       evidence-precondition-cap: exit 1 — FAIL (1):
-red       evidence-postcondition: exit 1 — FAIL (228):
-red       evidence-invariant: exit 1 — FAIL (13068):
-red       evidence-liveness: exit 1 — FAIL (11124):
-red       heal-gives-up: exit 1 — FAIL exit (ours): got '1', want '0'
-red       heal-false-success: exit 1 — FAIL probes made (ours): got '1', want '2'
-red       heal-one-exit: exit 1 — FAIL exit (ours): got '1', want '0'
-red       heal-reexit-without-rotation: exit 1 — FAIL probes made (one per exit): got '1', want '2'
-red       rotation-by-count: exit 1 — FAIL rotation completed printed: got '0', want '1'
-red       heal-t0-before-begin-stamp: exit 1 — FAIL events validate: got 'no', want 'yes'
-red       events-stamp-after-reads: exit 1 — FAIL events validate: got 'no', want 'yes'
-red       heal-no-gateway-wait: exit 1 — FAIL gateway check precedes the first heal probe: got 'no', want 'yes'
-red       patterns-order: exit 1 — FAIL filtered wins over wall: got 'wall', want 'filtered' for: content filter: free usage limit reached
-red       patterns-bare-429: exit 1 — FAIL bare 429: got 'wall', want 'other' for: HTTP 429 Too Many Requests
-red       agent-task-inline-regex: exit 1 — the check exited non-zero; see its output below
-red       factory-inline-regex: exit 1 — FAIL factory library classifies bare: got '0', want '1'
-red       probe-inline-regex: exit 1 — the check exited non-zero; see its output below
-red       harness-no-stop-rule: exit 1 — FAIL calls_failed: got '5', want '3'
-red       harness-no-lock: exit 1 — FAIL exit: got '0', want '3'
-red       harness-no-archive: exit 1 — FAIL old summary kept in the archive: got '0', want '1'
-red       harness-no-transient-retry: exit 1 — FAIL exit: got '1', want '0'
-red       doctor-blind-staged-copy: exit 1 — FAIL exit: got '0', want '1'
-red       events-wall-no-rotation: exit 1 — FAIL: test_wall_probe_followed_by_a_probe_without_a_rotation_is_refused (__main__.PlantedCase.test_wall_probe_
-red       events-exits-mismatch: exit 1 — FAIL: test_exits_that_disagree_with_the_bounces_are_refused (__main__.PlantedCase.test_exits_that_disagree_wit
-red       events-silent-exhausted: exit 1 — FAIL: test_verified_after_a_wall_probe_without_its_exhausted_event_is_refused (__main__.PlantedCase.test_verif
-red       events-false-verified: exit 1 — FAIL: test_cli_exit_codes (__main__.HonestLimit.test_cli_exit_codes)
-all 29 checks went red on their seeded defect; red files in verify/red/
-
---- one of them in full: verify/red/heal-false-success.txt ---
-# red run for heal-false-success, seeded by scripts/seed_red.py from 9e96159
-# defect: the heal reports verified on any verdict except the wall
-# file: .github/scripts/start_wazi_app.sh
-# command (in a git-archive copy): UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh
-# exit: 1
+# the same checks with one planted defect at a time (scripts/seed_red.py); 39 defects, each red on the tree it covers
+FAIL agent-task-inline-regex (exit 1): the check exited non-zero; see its output below
+FAIL doctor-blind-staged-copy (exit 1): FAIL exit: got '0', want '1'
+FAIL doctor-inline-regex (exit 1): the check exited non-zero; see its output below
+FAIL events-exits-mismatch (exit 1): FAIL: test_exits_that_disagree_with_the_bounces_are_refused (__main__.PlantedCase.test_exits_that_disagree_with_t
+FAIL events-false-verified (exit 1): FAIL: test_cli_exit_codes (__main__.HonestLimit.test_cli_exit_codes)
+FAIL events-run-without-begin (exit 1): FAIL: test_a_run_without_its_begin_is_refused (__main__.PlantedCase.test_a_run_without_its_begin_is_refused)
+FAIL events-silent-exhausted (exit 1): FAIL: test_verified_after_a_wall_probe_without_its_exhausted_event_is_refused (__main__.PlantedCase.test_verifi
+FAIL events-stamp-after-reads (exit 1): FAIL events validate: got 'no', want 'yes'
+FAIL events-summary-calls-mismatch (exit 1): FAIL: test_attempted_that_disagrees_with_the_calls_is_refused (__main__.PlantedCase.test_attempted_that_d
+FAIL events-wall-no-rotation (exit 1): FAIL: test_wall_probe_followed_by_a_probe_without_a_rotation_is_refused (__main__.PlantedCase.test_wall_probe_f
+FAIL evidence-invariant (exit 1): FAIL (13068):
+FAIL evidence-liveness (exit 1): FAIL (11124):
+FAIL evidence-postcondition (exit 1): FAIL (228):
+FAIL evidence-precondition-cap (exit 1): FAIL (1):
+FAIL evidence-precondition (exit 1): FAIL (1):
+FAIL evidence-state (exit 1): FAIL (96):
+FAIL evidence-transition (exit 1): FAIL (12):
+FAIL factory-inline-regex (exit 1): FAIL factory library classifies bare: got '0', want '1'
+FAIL harness-events-incomplete (exit 1): FAIL exit: got '0', want '1'
+FAIL harness-no-archive (exit 1): FAIL events validate: got 'no', want 'yes'
+FAIL harness-no-lock (exit 1): FAIL exit: got '0', want '3'
+FAIL harness-no-stop-rule (exit 1): FAIL calls_failed: got '5', want '3'
+FAIL harness-no-transient-retry (exit 1): FAIL exit: got '1', want '0'
 FAIL heal-false-success (exit 1): FAIL probes made (ours): got '1', want '2'
-upstream reference: the template with its app process pattern suffixed -fake (no other change)
-=== heal scenarios: ours (phase 1) vs upstream template c909c57e, same fake machine ===
-S1 first probe answers
-S2 first probe fails empty, second answers (finding F1)
-  FAIL probes made (ours): got '1', want '2'
-  FAIL event heal.verified probes: got '1', want '2'
-  FAIL retry line printed once: got '0', want '1'
-  FAIL events validate: got 'no', want 'yes'
-S3 two probes fail, third answers
-  FAIL probes made: got '1', want '3'
-  FAIL event heal.verified probes: got '1', want '3'
-S4 probe budget exhausted (3 tries, engine answers on the 4th)
-  FAIL exit (ours): got '0', want '1'
-  FAIL probes made: got '1', want '3'
-  FAIL heal verified printed: got '1', want '0'
-  FAIL event heal.failed probes: got '', want '3'
-  FAIL event heal.failed verdict: got '', want '3'
-  FAIL event heal.verified absent: got '1', want '0'
-S5 wall with no rotation observed (no next exit; upstream's text plus the burned-exit count)
-S6 rotation timeout, then a probe that needs a retry
-  FAIL event heal.verified probes: got '1', want '2'
-S7 rotation observed
-S9 the first exit is already at the wall (finding F7): move to the next rotation
-S10 exit budget exhausted (2 exits, all at the wall)
+FAIL heal-gives-up (exit 1): FAIL exit (ours): got '1', want '0'
+FAIL heal-no-gateway-wait (exit 1): FAIL gateway check precedes the first heal probe: got 'no', want 'yes'
+FAIL heal-one-exit (exit 1): FAIL exit (ours): got '1', want '0'
+FAIL heal-reexit-without-rotation (exit 1): FAIL probes made (one per exit): got '1', want '2'
+FAIL heal-t0-before-begin-stamp (exit 1): FAIL events validate: got 'no', want 'yes'
+FAIL model-bounded (exit 1): FAIL gave up with a probe budget left on the last exit: 6936 run(s); first on answers=[] rotations=[True]
+FAIL model-gives-up-only-when-it-must (exit 1): FAIL gave up on a walled exit although a rotation was observed and exits remain: 99498 run(s); first o
+FAIL model-next-exit-needs-rotation (exit 1): FAIL an exit was given up although no rotation was observed for it: 154218 run(s); first on answers=['wa
+FAIL model-no-reprobe-on-walled-exit (exit 1): FAIL a probe on a walled exit is followed by another probe: 187140 run(s); first on answers=['wall'] ro
+FAIL model-verified-only-by-ok (exit 1): FAIL verified without an answering last probe: 198996 run(s); first on answers=['wall'] rotations=[True]
+FAIL patterns-429-unbounded (exit 1): FAIL engine event line: input 4291 beside flash-free: got 'wall', want 'other' for: {"timestamp":1769986429312,"
+FAIL patterns-bare-429 (exit 1): FAIL engine event line: input 4291 beside flash-free: got 'wall', want 'other' for: {"timestamp":1769986429312,"token
+FAIL patterns-order (exit 1): FAIL filtered wins over wall: got 'wall', want 'filtered' for: content filter: free usage limit reached
+FAIL probe-inline-regex (exit 1): the check exited non-zero; see its output below
+FAIL rotation-by-count (exit 1): FAIL rotation completed printed: got '0', want '1'
+
+--- one of them in full: verify/red/model-ignores-rotation.txt ---
+# red run for model-gives-up-only-when-it-must, seeded by scripts/seed_red.py from 3a00c60
+# defect: the modelled heal gives up on a walled exit although a rotation was observed and exits remain
+# file: verify/heal_model.py
+# command (in a git-archive copy): python3 -I verify/heal_model.py
+# exit: 1
+FAIL model-gives-up-only-when-it-must (exit 1): FAIL gave up on a walled exit although a rotation was observed and exits remain: 99498 run(s); first on answers=['wall'] rotations=[True]
+model runs visited: 413336 (every answer sequence up to 9 probes, every rotation pattern up to 3 exits)
+FAIL gave up on a walled exit although a rotation was observed and exits remain: 99498 run(s); first on answers=['wall'] rotations=[True]
+FAIL scenario S9 first exit at the wall, second answers: model exit 1, the script's 0
+FAIL: 2 propert(ies) violated

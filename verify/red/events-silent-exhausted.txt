@@ -1,4 +1,4 @@
-# red run for events-silent-exhausted, seeded by scripts/seed_red.py from bbcc084
+# red run for events-silent-exhausted, seeded by scripts/seed_red.py from 3a00c60
 # defect: the validator accepts a heal that gave up an exit without its heal.exhausted event
 # file: scripts/events_evidence.py
 # command (in a git-archive copy): python3 -I scripts/test_events_evidence.py
@@ -41,11 +41,11 @@ test_live_events_file_when_present (__main__.RealEvents.test_live_events_file_wh
 FAIL: test_verified_after_a_wall_probe_without_its_exhausted_event_is_refused (__main__.PlantedCase.test_verified_after_a_wall_probe_without_its_exhausted_event_is_refused)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/red-events-silent-exhausted-wl3msbfn/scripts/test_events_evidence.py", line 210, in test_verified_after_a_wall_probe_without_its_exhausted_event_is_refused
+  File "/tmp/red-events-silent-exhausted-0ck57e0d/scripts/test_events_evidence.py", line 210, in test_verified_after_a_wall_probe_without_its_exhausted_event_is_refused
     self.assertTrue(any("heal.exhausted event(s) for" in p for p in problems), problems)
 AssertionError: False is not true : []
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.146s
+Ran 29 tests in 0.178s
 
 FAILED (failures=1)

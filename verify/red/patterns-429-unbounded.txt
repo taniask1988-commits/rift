@@ -1,4 +1,4 @@
-# red run for patterns-429-unbounded, seeded by scripts/seed_red.py from 1c6d2ef
+# red run for patterns-429-unbounded, seeded by scripts/seed_red.py from 3a00c60
 # defect: the 429 rule has no word boundary, so an engine event line with input 4291 beside flash-free reads as the wall
 # file: .github/scripts/rift_patterns.sh
 # command (in a git-archive copy): bash verify/test_patterns.sh

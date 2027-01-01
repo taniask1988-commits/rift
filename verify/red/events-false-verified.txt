@@ -1,4 +1,4 @@
-# red run for events-false-verified, seeded by scripts/seed_red.py from bbcc084
+# red run for events-false-verified, seeded by scripts/seed_red.py from 3a00c60
 # defect: the validator accepts heal.verified without an answering probe
 # file: scripts/events_evidence.py
 # command (in a git-archive copy): python3 -I scripts/test_events_evidence.py
@@ -41,7 +41,7 @@ test_live_events_file_when_present (__main__.RealEvents.test_live_events_file_wh
 FAIL: test_cli_exit_codes (__main__.HonestLimit.test_cli_exit_codes)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/red-events-false-verified-3slvxido/scripts/test_events_evidence.py", line 304, in test_cli_exit_codes
+  File "/tmp/red-events-false-verified-i479tfa_/scripts/test_events_evidence.py", line 304, in test_cli_exit_codes
     self.assertEqual(subprocess.run([sys.executable, "-I", str(TOOL), str(bad_path)], capture_output=True).returncode, 1)
 AssertionError: 0 != 1
 
@@ -49,11 +49,11 @@ AssertionError: 0 != 1
 FAIL: test_verified_without_an_answering_probe_is_refused (__main__.PlantedCase.test_verified_without_an_answering_probe_is_refused)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/red-events-false-verified-3slvxido/scripts/test_events_evidence.py", line 151, in test_verified_without_an_answering_probe_is_refused
+  File "/tmp/red-events-false-verified-i479tfa_/scripts/test_events_evidence.py", line 151, in test_verified_without_an_answering_probe_is_refused
     self.assertTrue(any("heal.verified without" in p for p in problems), problems)
 AssertionError: False is not true : []
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.155s
+Ran 29 tests in 0.168s
 
 FAILED (failures=2)
