@@ -254,10 +254,10 @@ DEFECTS = [
 '''),
     # phase 1: the doctor
     dict(id="doctor-only-unnormalised", file=LIFECYCLE_DOCTOR, cmd=DOCTOR,
-         what="the doctor validates a check name in one spelling and dispatches on another, so --only Xvfb runs nothing and says all checks passed",
-         old='''WANTED() { [ -z "$ONLY" ] || case ",$ONLY," in *",$(rift_norm "$1"),"*) return 0 ;; *) return 1 ;; esac; }
+         what="the doctor validates a check name without lower-casing it, so --only Xvfb is refused while the name it prints is accepted in one spelling only",
+         old='''    name="$(rift_norm "$w")"
 ''',
-         new='''WANTED() { [ -z "$ONLY" ] || case ",$ONLY," in *",${1// /-},"*) return 0 ;; *) return 1 ;; esac; }  # SEEDED: not normalised
+         new='''    name="$(printf '%s' "$w" | tr ' ' '-')"  # SEEDED: not lower-cased
 '''),
     dict(id="heal-no-failed-on-bounce", file=LIFECYCLE, cmd=HEAL,
          what="a heal that fails inside its bounce never writes heal.failed",

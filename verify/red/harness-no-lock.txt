@@ -1,0 +1,19 @@
+# red run for harness-no-lock, seeded by scripts/seed_red.py from 6711541
+# defect: a second smoke run drives the app while a live run holds it
+# file: .github/scripts/wazi_quota_smoke.sh
+# command (in a git-archive copy): bash verify/test_smoke_harness.sh
+# exit: 1
+FAIL harness-no-lock (exit 1): FAIL exit: got '0', want '3'
+=== smoke harness guards: the real smoke script on the fake machine ===
+H1 control: five calls answer
+H2 wall, heal, same call answers
+H3 transient failure is retried once (finding F2)
+H4 stop rule: three failures in a row stop the run (finding F6)
+H5 lock: a live run holds the app, from another folder
+  FAIL exit: got '0', want '3'
+  FAIL no call made: got '5', want '0'
+H6 archive: an older run's evidence is moved aside first (finding F5)
+H7 events blocked: the run cannot write its event log, so it is not PASS
+H8 a second heal for the same call (GitHub run 53129260847)
+H9 the heal budget: a call is failed after two heals, then the stop rule ends the run
+=== 50 expectations hold, 2 failed ===

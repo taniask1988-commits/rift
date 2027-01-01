@@ -1,0 +1,24 @@
+# red run for harness-no-stop-rule, seeded by scripts/seed_red.py from 6711541
+# defect: the smoke never stops on consecutive failures (phase-0 finding F6)
+# file: .github/scripts/wazi_quota_smoke.sh
+# command (in a git-archive copy): bash verify/test_smoke_harness.sh
+# exit: 1
+FAIL harness-no-stop-rule (exit 1): FAIL calls_failed: got '5', want '3'
+=== smoke harness guards: the real smoke script on the fake machine ===
+H1 control: five calls answer
+H2 wall, heal, same call answers
+H3 transient failure is retried once (finding F2)
+H4 stop rule: three failures in a row stop the run (finding F6)
+  FAIL calls_failed: got '5', want '3'
+  FAIL stopped_early: got '0', want '1'
+  FAIL run.stopped event at call 3: got '0', want '1'
+  FAIL engine runs (3 calls, 3 retries): got '10', want '6'
+H5 lock: a live run holds the app, from another folder
+H6 archive: an older run's evidence is moved aside first (finding F5)
+H7 events blocked: the run cannot write its event log, so it is not PASS
+H8 a second heal for the same call (GitHub run 53129260847)
+H9 the heal budget: a call is failed after two heals, then the stop rule ends the run
+  FAIL calls_failed: got '5', want '3'
+  FAIL two heals per failed call: got '10', want '6'
+  FAIL stopped_early: got '0', want '1'
+=== 45 expectations hold, 7 failed ===

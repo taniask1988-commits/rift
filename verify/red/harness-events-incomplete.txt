@@ -1,0 +1,20 @@
+# red run for harness-events-incomplete, seeded by scripts/seed_red.py from 6711541
+# defect: a run whose event log is incomplete still says PASS
+# file: .github/scripts/wazi_quota_smoke.sh
+# command (in a git-archive copy): bash verify/test_smoke_harness.sh
+# exit: 1
+FAIL harness-events-incomplete (exit 1): FAIL exit: got '0', want '1'
+=== smoke harness guards: the real smoke script on the fake machine ===
+H1 control: five calls answer
+H2 wall, heal, same call answers
+H3 transient failure is retried once (finding F2)
+H4 stop rule: three failures in a row stop the run (finding F6)
+H5 lock: a live run holds the app, from another folder
+H6 archive: an older run's evidence is moved aside first (finding F5)
+H7 events blocked: the run cannot write its event log, so it is not PASS
+  FAIL exit: got '0', want '1'
+  FAIL summary says the events are incomplete: got 'ye', want 'no'
+  FAIL verdict is FAIL and says why: got '0', want '1'
+H8 a second heal for the same call (GitHub run 53129260847)
+H9 the heal budget: a call is failed after two heals, then the stop rule ends the run
+=== 49 expectations hold, 3 failed ===
