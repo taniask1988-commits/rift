@@ -1,4 +1,4 @@
-# red run for model-reprobe-walled-exit, seeded by scripts/seed_red.py from 4b38a5a
+# red run for model-reprobe-walled-exit, seeded by scripts/seed_red.py from 1b6acbc
 # defect: the modelled heal retries a probe on an exit that answered with the wall
 # file: verify/heal_model.py
 # command (in a git-archive copy): python3 -I verify/heal_model.py

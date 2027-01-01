@@ -91,8 +91,6 @@ DEFECTS = [
          old="""        if verdict == "wall" and rotated and exit_try < max_exits:
 """,
          new="""        if False:  # SEEDED: a walled exit always ends the heal
-            pass
-        if verdict == "wall" and rotated and exit_try < max_exits:
 """),
     dict(id="model-false-verified", file=HEAL_MODEL, cmd=MODEL,
          what="the modelled heal reports verified on any answer but other",
