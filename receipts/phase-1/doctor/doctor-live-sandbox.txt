@@ -1,0 +1,14 @@
+[✓] Xvfb: running on :99
+[✓] engine: opencode v3.0.0 at /home/user/.local/bin/opencode
+[✓] patch: no Windows build path in /home/user/wazi/app/wazicode-linux-x64/resources/opencode-cli
+[✓] staged copy: sha256 33ee2aaad13c… matches the patched CLI
+[✓] shims: 5 shimmed engine paths and the WASM shim are present under /home/user/wazi/shim
+[✓] app: running (10 process(es))
+[✓] service: answering at http://127.0.0.1:49374
+[✓] egress: routing=True autoRotate=True transport=WARP built-in (WireGuard) exit_ip=2a09:bac5:3983:263c::3cf:3f burned_exits=17
+[✗] gateway: no upstream: HTTP 000 through 127.0.0.1:13430
+    fix: the app has no healthy exit; wait for its rotation or bash /home/user/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/.github/scripts/start_wazi_app.sh heal
+[✗] probe: free-tier window exhausted on the current exit (14.1s)
+    fix: bash /home/user/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/.github/scripts/start_wazi_app.sh heal  (waits for a fresh exit, bounces the app, probes again; the egress line says how many exits the app holds as burned)
+rift doctor: 2 check(s) failed.
+exit=1

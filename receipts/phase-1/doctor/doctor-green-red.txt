@@ -1,0 +1,31 @@
+# rift doctor on a throwaway layout: the three cases of verify/test_doctor.sh
+
+The layout holds a fake engine (a script that answers --version with opencode v3.0.0), the app's
+CLI file and its staged copy, and nothing else; the doctor is asked for the patch, staged-copy
+and engine checks only (--no-probe --only patch,staged-copy,engine). No real install is touched.
+The command, with <tmp> standing for the throwaway folder:
+
+    env -i HOME=<tmp>/home WAZI_HOME=<tmp>/wazi OC_BIN=<tmp>/home/.local/bin/opencode \\
+      bash .github/scripts/rift_doctor.sh --no-probe --only patch,staged-copy,engine [--repair]
+
+## green: a clean layout
+[✓] engine: opencode v3.0.0 at <tmp>/home/.local/bin/opencode
+[✓] patch: no Windows build path in <tmp>/wazi/app/wazicode-linux-x64/resources/opencode-cli
+[✓] staged copy: sha256 2a9d5ff9a1c7… matches the patched CLI
+rift doctor: all checks passed.
+exit=0
+
+## red: the staged copy overwritten
+[✓] engine: opencode v3.0.0 at <tmp>/home/.local/bin/opencode
+[✓] patch: no Windows build path in <tmp>/wazi/app/wazicode-linux-x64/resources/opencode-cli
+[✗] staged copy: sha256 051ad2abdeb7… differs from the patched CLI 2a9d5ff9a1c7…
+    fix: rift_doctor.sh --repair re-stages the patched CLI
+rift doctor: 1 check(s) failed.
+exit=1
+
+## repair: --repair on the same layout
+[✓] patch: no Windows build path in <tmp>/wazi/app/wazicode-linux-x64/resources/opencode-cli
+[✓] staged copy: sha256 2a9d5ff9a1c7… matches the patched CLI
+[✓] engine: opencode v3.0.0 at <tmp>/home/.local/bin/opencode
+rift doctor: all checks passed.
+exit=0
