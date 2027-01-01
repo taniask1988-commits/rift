@@ -73,6 +73,9 @@ log() { echo "[wazi-app] $*"; }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=rift_events.sh
 [ -f "$SCRIPT_DIR/rift_events.sh" ] && . "$SCRIPT_DIR/rift_events.sh"
+# RIFT (phase 1): the probe's "is this the wall" comes from the one pattern table.
+# shellcheck source=rift_patterns.sh
+[ -f "$SCRIPT_DIR/rift_patterns.sh" ] && . "$SCRIPT_DIR/rift_patterns.sh"
 
 # --- state readers -----------------------------------------------------------
 
@@ -297,7 +300,7 @@ probe_engine() {
   if grep -q "FC_OK" "$out" 2>/dev/null; then
     rm -f "$out" "$err"; rift_emit probe "phase=$phase" "verdict=ok" "rc=$rc" "seconds=$(rift_ms_diff_s "$t0" "$(date +%s%3N)")"; return 0
   fi
-  if { cat "$out" "$err" 2>/dev/null; } | grep -qiE 'free usage limit|provider\.free-limit'; then
+  if { cat "$out" "$err" 2>/dev/null; } | rift_is_wall -; then
     rm -f "$out" "$err"; rift_emit probe "phase=$phase" "verdict=wall" "rc=$rc" "seconds=$(rift_ms_diff_s "$t0" "$(date +%s%3N)")"; return 2
   fi
   verdict=other

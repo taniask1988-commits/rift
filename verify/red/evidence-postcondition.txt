@@ -1,4 +1,4 @@
-# red run for evidence-postcondition, seeded by scripts/seed_red.py from 0b4b053
+# red run for evidence-postcondition, seeded by scripts/seed_red.py from f7fe2ee
 # defect: the verdict ignores every summary contradiction (status looks only at unanswered calls)
 # file: scripts/smoke_evidence.py
 # command (in a git-archive copy): python3 -I verify/properties_evidence.py

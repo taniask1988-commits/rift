@@ -69,5 +69,29 @@ case_of "filtered wins over wall" filtered "content filter: free usage limit rea
 # "safety" alone, in an ordinary answer, is not a refusal.
 case_of "safety in ordinary text" other "For safety, keep backups."
 
+# The consumers detect the wall through the table, not through a copy of it.
+holds() {  # holds <label> <shell test>
+  if eval "$2" >/dev/null 2>&1; then PASS=$((PASS+1)); [ $VERBOSE -eq 1 ] && echo "  ok   $1"
+  else FAIL=$((FAIL+1)); echo "  FAIL $1"; fi
+}
+S="$ROOT/.github/scripts"
+holds "the smoke script asks the table" "grep -q 'rift_is_wall' '$S/wazi_quota_smoke.sh'"
+holds "the agent task asks the table" "grep -A1 '^turn_hit_free_limit()' '$S/run_agent_task.sh' | grep -q 'rift_is_wall'"
+holds "the lifecycle probe asks the table" "grep -q 'rift_is_wall -' '$S/start_wazi_app.sh'"
+holds "the factory library asks the table" "grep -q 'rift_is_wall -' '$S/factory_common.sh'"
+holds "no inline copy of the wall regex is left in a consumer" "! grep -qE 'free usage limit\|provider|"429"\|' '$S/wazi_quota_smoke.sh' '$S/run_agent_task.sh' '$S/factory_common.sh' '$S/start_wazi_app.sh'"
+# And the library really classifies through the table when it is sourced.
+T="$(mktemp -d /tmp/rift-patterns.XXXXXX)"
+printf 'HTTP 429 Too Many Requests\n' > "$T/bare.err"
+printf 'Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.\n' > "$T/wall.err"
+printf 'request blocked by the content filter: free usage limit\n' > "$T/filtered.err"
+for case in bare:1 wall:0 filtered:1; do
+  want="${case#*:}"
+  got="$(cd "$T" && bash -c "set +u; . '$S/factory_common.sh'; opencode_hit_rate_limit /nonexistent '$T/${case%%:*}.err' 1 60" >/dev/null 2>&1; echo $?)"
+  if [ "$got" = "$want" ]; then PASS=$((PASS+1)); [ $VERBOSE -eq 1 ] && echo "  ok   factory library classifies ${case%%:*} -> not-the-wall=$want"
+  else FAIL=$((FAIL+1)); echo "  FAIL factory library classifies ${case%%:*}: got '$got', want '$want'"; fi
+done
+rm -rf "$T"
+
 echo "=== $PASS cases hold, $FAIL failed ==="
 [ "$FAIL" -eq 0 ]

@@ -34,6 +34,8 @@ LIFECYCLE = ".github/scripts/start_wazi_app.sh"
 PATTERN_TABLE = ".github/scripts/rift_patterns.sh"
 EVENTS_VALIDATOR = "scripts/events_evidence.py"
 EVENTS_SH = ".github/scripts/rift_events.sh"
+AGENT_TASK = ".github/scripts/run_agent_task.sh"
+FACTORY = ".github/scripts/factory_common.sh"
 LIFECYCLE_DOCTOR = ".github/scripts/rift_doctor.sh"
 
 # id, file, what the defect is, old text, new text, check command
@@ -71,12 +73,12 @@ DEFECTS = [
          old='WAZI_HEAL_PROBE_TRIES="${WAZI_HEAL_PROBE_TRIES:-3}"', new='WAZI_HEAL_PROBE_TRIES="${WAZI_HEAL_PROBE_TRIES:-1}"  # SEEDED'),
     dict(id="heal-false-success", file=LIFECYCLE, cmd=HEAL,
          what="the heal reports verified on any verdict except the wall",
-         old='''    verdict=0; probe_engine heal "$try" || verdict=$?
-    if [ "$verdict" -eq 0 ]; then
-      log "heal verified; $(egress_summary)"''',
-         new='''    verdict=0; probe_engine heal "$try" || verdict=$?
-    if [ "$verdict" -ne 2 ]; then  # SEEDED: a failed probe counts as verified
-      log "heal verified; $(egress_summary)"'''),
+         old='''      if [ "$verdict" -eq 0 ]; then
+        log "heal verified; $(egress_summary)"
+''',
+         new='''      if [ "$verdict" -ne 2 ]; then  # SEEDED: a failed probe counts as verified
+        log "heal verified; $(egress_summary)"
+'''),
     dict(id="heal-one-exit", file=LIFECYCLE, cmd=HEAL,
          what="the heal gives up after one walled exit (the behaviour that lost call 40 on GitHub)",
          old='WAZI_HEAL_MAX_EXITS="${WAZI_HEAL_MAX_EXITS:-3}"', new='WAZI_HEAL_MAX_EXITS="${WAZI_HEAL_MAX_EXITS:-1}"  # SEEDED'),
@@ -101,11 +103,13 @@ DEFECTS = [
 '''),
     dict(id="heal-no-gateway-wait", file=LIFECYCLE, cmd=HEAL,
          what="the heal probes before the gateway carries traffic",
-         old='''  bounce || return 1
-  wait_for_gateway || true
-  # RIFT (phase 1): probe up to WAZI_HEAL_PROBE_TRIES times.''',
-         new='''  bounce || return 1
-  # RIFT (phase 1): probe up to WAZI_HEAL_PROBE_TRIES times.  # SEEDED: no gateway wait'''),
+         old='''    bounce || return 1
+    wait_for_gateway || true
+    try=1
+''',
+         new='''    bounce || return 1
+    try=1  # SEEDED: no gateway wait
+'''),
     # phase 1: the pattern table
     dict(id="patterns-order", file=PATTERN_TABLE, cmd=PATTERNS,
          what="the quota check runs before the content-filter check",
@@ -117,6 +121,24 @@ DEFECTS = [
          what="a bare 429 counts as the wall",
          old="""RIFT_RE_QUOTA_429='(429|rate[ _-]?limit).{0,80}(free|quota)|(free|quota).{0,80}(429|rate[ _-]?limit)'""",
          new="""RIFT_RE_QUOTA_429='(429|rate[ _-]?limit)'  # SEEDED: bare 429 counts"""),
+    dict(id="agent-task-inline-regex", file=AGENT_TASK, cmd=PATTERNS,
+         what="the agent task goes back to its own copy of the wall regex, where a bare 429 counts",
+         old='''  rift_is_wall "$turn_event_log"
+''',
+         new='''  { grep -ahiE 'free usage limit|provider\\.free-limit|"429"|\\b429\\b' "$turn_event_log" 2>/dev/null || true; } | head -1 | grep -q .  # SEEDED
+'''),
+    dict(id="factory-inline-regex", file=FACTORY, cmd=PATTERNS,
+         what="the factory library goes back to its own copy of the wall regex, where a bare 429 counts",
+         old='''    | rift_is_wall -
+''',
+         new='''    | grep -qiE 'provider\\.free-limit|free.?limit|"429"|\\b429\\b' 2>/dev/null  # SEEDED
+'''),
+    dict(id="probe-inline-regex", file=LIFECYCLE, cmd=PATTERNS,
+         what="the lifecycle probe decides 'wall' with its own copy of the regex again, where a bare 429 counts",
+         old='''  if { cat "$out" "$err" 2>/dev/null; } | rift_is_wall -; then
+''',
+         new='''  if { cat "$out" "$err" 2>/dev/null; } | grep -qiE 'free usage limit|provider\\.free-limit|"429"|\\b429\\b'; then  # SEEDED
+'''),
     # phase 1: the doctor
     dict(id="doctor-blind-staged-copy", file=LIFECYCLE_DOCTOR, cmd=DOCTOR,
          what="the doctor accepts any staged copy without comparing hashes",

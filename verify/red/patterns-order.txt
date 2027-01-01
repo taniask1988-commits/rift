@@ -1,4 +1,4 @@
-# red run for patterns-order, seeded by scripts/seed_red.py from 0b4b053
+# red run for patterns-order, seeded by scripts/seed_red.py from f7fe2ee
 # defect: the quota check runs before the content-filter check
 # file: .github/scripts/rift_patterns.sh
 # command (in a git-archive copy): bash verify/test_patterns.sh

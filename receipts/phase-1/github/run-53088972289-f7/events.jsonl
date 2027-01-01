@@ -1,0 +1,219 @@
+{"ts":1798777987973,"event":"start.begin","passes":3}
+{"ts":1798777992244,"event":"app.launch","display":":99"}
+{"ts":1798777997741,"event":"service.alive","url":"http://127.0.0.1:49374","waited_s":5}
+{"ts":1798777997834,"event":"egress.routing","waited_s":0,"transport":"direct","exit_ip":"-"}
+{"ts":1798777997913,"event":"gateway.ready","port":13430,"waited_s":0}
+{"ts":1798778000593,"event":"probe","phase":"start","verdict":"ok","rc":0,"seconds":2.6}
+{"ts":1798778000719,"event":"start.ready","pass":1,"seconds":12.7,"rotations":0,"transport":"direct","exit_ip":"-"}
+{"ts":1798778001593,"event":"run.begin","calls":150,"model":"opencode/deepseek-v4.1-flash-free#high","rotations":0,"transport":"direct","exit_ip":"-"}
+{"ts":1798778003945,"event":"call","seq":1,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":0}
+{"ts":1798778006364,"event":"call","seq":2,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":0}
+{"ts":1798778008714,"event":"call","seq":3,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":0}
+{"ts":1798778010779,"event":"call","seq":4,"attempt":1,"verdict":"ok","rc":0,"seconds":2.0,"rotations":0}
+{"ts":1798778013404,"event":"call","seq":5,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":0}
+{"ts":1798778015661,"event":"call","seq":6,"attempt":1,"verdict":"ok","rc":0,"seconds":2.2,"rotations":0}
+{"ts":1798778018739,"event":"call","seq":7,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":0}
+{"ts":1798778020314,"event":"call","seq":8,"attempt":1,"verdict":"ok","rc":0,"seconds":1.5,"rotations":0}
+{"ts":1798778022842,"event":"call","seq":9,"attempt":1,"verdict":"ok","rc":0,"seconds":2.5,"rotations":0}
+{"ts":1798778025651,"event":"call","seq":10,"attempt":1,"verdict":"ok","rc":0,"seconds":2.8,"rotations":0}
+{"ts":1798778027958,"event":"call","seq":11,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":0}
+{"ts":1798778030142,"event":"call","seq":12,"attempt":1,"verdict":"ok","rc":0,"seconds":3.0,"rotations":0}
+{"ts":1798778032381,"event":"call","seq":13,"attempt":1,"verdict":"ok","rc":0,"seconds":2.2,"rotations":0}
+{"ts":1798778034687,"event":"call","seq":14,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":0}
+{"ts":1798778037233,"event":"call","seq":15,"attempt":1,"verdict":"ok","rc":0,"seconds":2.5,"rotations":0}
+{"ts":1798778039852,"event":"call","seq":16,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":0}
+{"ts":1798778042273,"event":"call","seq":17,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":0}
+{"ts":1798778044816,"event":"call","seq":18,"attempt":1,"verdict":"ok","rc":0,"seconds":2.5,"rotations":0}
+{"ts":1798778047260,"event":"call","seq":19,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":0}
+{"ts":1798778049614,"event":"call","seq":20,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":0}
+{"ts":1798778053887,"event":"call","seq":21,"attempt":1,"verdict":"ok","rc":0,"seconds":4.2,"rotations":0}
+{"ts":1798778056140,"event":"call","seq":22,"attempt":1,"verdict":"ok","rc":0,"seconds":3.0,"rotations":0}
+{"ts":1798778059774,"event":"call","seq":23,"attempt":1,"verdict":"ok","rc":0,"seconds":3.6,"rotations":0}
+{"ts":1798778062126,"event":"call","seq":24,"attempt":1,"verdict":"ok","rc":0,"seconds":3.0,"rotations":0}
+{"ts":1798778064535,"event":"call","seq":25,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":0}
+{"ts":1798778066995,"event":"call","seq":26,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":0}
+{"ts":1798778069766,"event":"call","seq":27,"attempt":1,"verdict":"ok","rc":0,"seconds":2.5,"rotations":0}
+{"ts":1798778072161,"event":"call","seq":28,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":0}
+{"ts":1798778074856,"event":"call","seq":29,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":0}
+{"ts":1798778077385,"event":"call","seq":30,"attempt":1,"verdict":"ok","rc":0,"seconds":2.5,"rotations":0}
+{"ts":1798778079600,"event":"call","seq":31,"attempt":1,"verdict":"ok","rc":0,"seconds":2.2,"rotations":0}
+{"ts":1798778081850,"event":"call","seq":32,"attempt":1,"verdict":"ok","rc":0,"seconds":2.2,"rotations":0}
+{"ts":1798778084940,"event":"call","seq":33,"attempt":1,"verdict":"ok","rc":0,"seconds":2.7,"rotations":0}
+{"ts":1798778086719,"event":"call","seq":34,"attempt":1,"verdict":"ok","rc":0,"seconds":1.7,"rotations":0}
+{"ts":1798778089872,"event":"call","seq":35,"attempt":1,"verdict":"ok","rc":0,"seconds":2.7,"rotations":0}
+{"ts":1798778091123,"event":"call","seq":36,"attempt":1,"verdict":"ok","rc":0,"seconds":1.9,"rotations":0}
+{"ts":1798778093210,"event":"call","seq":37,"attempt":1,"verdict":"ok","rc":0,"seconds":2.0,"rotations":0}
+{"ts":1798778095633,"event":"call","seq":38,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":0}
+{"ts":1798778098304,"event":"call","seq":39,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":0}
+{"ts":1798778098587,"event":"call","seq":40,"attempt":1,"verdict":"wall","rc":1,"seconds":0.2,"rotations":0}
+{"ts":1798778098657,"event":"wall.hit","seq":40,"rotations":0,"transport":"direct","exit_ip":"-"}
+{"ts":1798778098746,"event":"heal.begin","rotations":0,"transport":"direct","exit_ip":"-"}
+{"ts":1798778108894,"event":"rotation.observed","from":0,"to":1,"waited_s":10,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.78"}
+{"ts":1798778108910,"event":"bounce.begin"}
+{"ts":1798778111349,"event":"app.launch","display":":99"}
+{"ts":1798778116780,"event":"service.alive","url":"http://127.0.0.1:49374","waited_s":5}
+{"ts":1798778116857,"event":"egress.routing","waited_s":0,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.78"}
+{"ts":1798778116887,"event":"bounce.done","seconds":8.0}
+{"ts":1798778133599,"event":"gateway.ready","port":13430,"waited_s":16}
+{"ts":1798778134390,"event":"probe","phase":"heal","verdict":"wall","rc":1,"seconds":0.3}
+{"ts":1798778134239,"event":"heal.failed","probes":1,"verdict":2,"seconds":36.3,"rotations":1,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.78"}
+{"ts":1798778134255,"event":"call.failed","seq":40,"verdict":2,"consecutive_fails":1}
+{"ts":1798778134768,"event":"call","seq":41,"attempt":1,"verdict":"wall","rc":1,"seconds":0.4,"rotations":1}
+{"ts":1798778134891,"event":"wall.hit","seq":41,"rotations":1,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.78"}
+{"ts":1798778135944,"event":"heal.begin","rotations":1,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.78"}
+{"ts":1798778160244,"event":"rotation.observed","from":1,"to":2,"waited_s":25,"transport":"WARP built-in (WireGuard)","exit_ip":"2a09:bac5:c82a:32aa::50c:78"}
+{"ts":1798778160257,"event":"bounce.begin"}
+{"ts":1798778162642,"event":"app.launch","display":":99"}
+{"ts":1798778168358,"event":"service.alive","url":"http://127.0.0.1:49374","waited_s":5}
+{"ts":1798778168110,"event":"egress.routing","waited_s":0,"transport":"WARP built-in (WireGuard)","exit_ip":"2a09:bac5:c82a:32aa::50c:78"}
+{"ts":1798778168135,"event":"bounce.done","seconds":7.9}
+{"ts":1798778228539,"event":"gateway.timeout","port":13430,"waited_s":60,"last_code":"000"}
+{"ts":1798778298973,"event":"probe","phase":"heal","verdict":"ok","rc":0,"seconds":70.2}
+{"ts":1798778298216,"event":"heal.verified","probes":1,"seconds":163.2,"rotations":3,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.76"}
+{"ts":1798778300790,"event":"call","seq":41,"attempt":1,"verdict":"ok","rc":0,"seconds":2.5,"rotations":3}
+{"ts":1798778303539,"event":"call","seq":42,"attempt":1,"verdict":"ok","rc":0,"seconds":2.7,"rotations":3}
+{"ts":1798778306311,"event":"call","seq":43,"attempt":1,"verdict":"ok","rc":0,"seconds":2.7,"rotations":3}
+{"ts":1798778308677,"event":"call","seq":44,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":3}
+{"ts":1798778311302,"event":"call","seq":45,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":3}
+{"ts":1798778313496,"event":"call","seq":46,"attempt":1,"verdict":"ok","rc":0,"seconds":2.1,"rotations":3}
+{"ts":1798778316292,"event":"call","seq":47,"attempt":1,"verdict":"ok","rc":0,"seconds":2.7,"rotations":3}
+{"ts":1798778318954,"event":"call","seq":48,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":3}
+{"ts":1798778321620,"event":"call","seq":49,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":3}
+{"ts":1798778324327,"event":"call","seq":50,"attempt":1,"verdict":"ok","rc":0,"seconds":2.7,"rotations":3}
+{"ts":1798778326484,"event":"call","seq":51,"attempt":1,"verdict":"ok","rc":0,"seconds":2.1,"rotations":3}
+{"ts":1798778328779,"event":"call","seq":52,"attempt":1,"verdict":"ok","rc":0,"seconds":2.2,"rotations":3}
+{"ts":1798778331124,"event":"call","seq":53,"attempt":1,"verdict":"ok","rc":0,"seconds":2.9,"rotations":3}
+{"ts":1798778333776,"event":"call","seq":54,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":3}
+{"ts":1798778336112,"event":"call","seq":55,"attempt":1,"verdict":"ok","rc":0,"seconds":2.8,"rotations":3}
+{"ts":1798778338418,"event":"call","seq":56,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":3}
+{"ts":1798778340590,"event":"call","seq":57,"attempt":1,"verdict":"ok","rc":0,"seconds":2.1,"rotations":3}
+{"ts":1798778342798,"event":"call","seq":58,"attempt":1,"verdict":"ok","rc":0,"seconds":2.2,"rotations":3}
+{"ts":1798778345321,"event":"call","seq":59,"attempt":1,"verdict":"ok","rc":0,"seconds":2.5,"rotations":3}
+{"ts":1798778348709,"event":"call","seq":60,"attempt":1,"verdict":"ok","rc":0,"seconds":3.3,"rotations":3}
+{"ts":1798778350833,"event":"call","seq":61,"attempt":1,"verdict":"ok","rc":0,"seconds":2.1,"rotations":3}
+{"ts":1798778354599,"event":"call","seq":62,"attempt":1,"verdict":"ok","rc":0,"seconds":3.7,"rotations":3}
+{"ts":1798778354912,"event":"call","seq":63,"attempt":1,"verdict":"wall","rc":1,"seconds":0.3,"rotations":3}
+{"ts":1798778354992,"event":"wall.hit","seq":63,"rotations":3,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.76"}
+{"ts":1798778355917,"event":"heal.begin","rotations":3,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.76"}
+{"ts":1798778370274,"event":"rotation.observed","from":3,"to":4,"waited_s":15,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.78"}
+{"ts":1798778370288,"event":"bounce.begin"}
+{"ts":1798778372748,"event":"app.launch","display":":99"}
+{"ts":1798778378181,"event":"service.alive","url":"http://127.0.0.1:49374","waited_s":5}
+{"ts":1798778378262,"event":"egress.routing","waited_s":0,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.78"}
+{"ts":1798778378293,"event":"bounce.done","seconds":8.0}
+{"ts":1798778400520,"event":"gateway.ready","port":13430,"waited_s":22}
+{"ts":1798778402935,"event":"probe","phase":"heal","verdict":"ok","rc":0,"seconds":2.4}
+{"ts":1798778403468,"event":"heal.verified","probes":1,"seconds":47.8,"rotations":5,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.196.81"}
+{"ts":1798778405748,"event":"call","seq":63,"attempt":1,"verdict":"ok","rc":0,"seconds":2.2,"rotations":5}
+{"ts":1798778408627,"event":"call","seq":64,"attempt":1,"verdict":"ok","rc":0,"seconds":2.8,"rotations":5}
+{"ts":1798778411540,"event":"call","seq":65,"attempt":1,"verdict":"ok","rc":0,"seconds":2.9,"rotations":5}
+{"ts":1798778414984,"event":"call","seq":66,"attempt":1,"verdict":"ok","rc":0,"seconds":2.9,"rotations":5}
+{"ts":1798778416452,"event":"call","seq":67,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":5}
+{"ts":1798778418925,"event":"call","seq":68,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":5}
+{"ts":1798778421727,"event":"call","seq":69,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":5}
+{"ts":1798778423387,"event":"call","seq":70,"attempt":1,"verdict":"ok","rc":0,"seconds":1.6,"rotations":5}
+{"ts":1798778426612,"event":"call","seq":71,"attempt":1,"verdict":"ok","rc":0,"seconds":3.2,"rotations":5}
+{"ts":1798778429138,"event":"call","seq":72,"attempt":1,"verdict":"ok","rc":0,"seconds":3.2,"rotations":5}
+{"ts":1798778431564,"event":"call","seq":73,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":5}
+{"ts":1798778433982,"event":"call","seq":74,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":5}
+{"ts":1798778436600,"event":"call","seq":75,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":5}
+{"ts":1798778438961,"event":"call","seq":76,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":5}
+{"ts":1798778441384,"event":"call","seq":77,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":5}
+{"ts":1798778443835,"event":"call","seq":78,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":5}
+{"ts":1798778446782,"event":"call","seq":79,"attempt":1,"verdict":"ok","rc":0,"seconds":2.1,"rotations":5}
+{"ts":1798778448233,"event":"call","seq":80,"attempt":1,"verdict":"ok","rc":0,"seconds":2.0,"rotations":5}
+{"ts":1798778450583,"event":"call","seq":81,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":5}
+{"ts":1798778453412,"event":"call","seq":82,"attempt":1,"verdict":"ok","rc":0,"seconds":2.8,"rotations":5}
+{"ts":1798778456559,"event":"call","seq":83,"attempt":1,"verdict":"ok","rc":0,"seconds":3.1,"rotations":5}
+{"ts":1798778458598,"event":"call","seq":84,"attempt":1,"verdict":"ok","rc":0,"seconds":2.0,"rotations":5}
+{"ts":1798778460928,"event":"call","seq":85,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":5}
+{"ts":1798778463106,"event":"call","seq":86,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":5}
+{"ts":1798778465678,"event":"call","seq":87,"attempt":1,"verdict":"ok","rc":0,"seconds":2.5,"rotations":5}
+{"ts":1798778468101,"event":"call","seq":88,"attempt":1,"verdict":"ok","rc":0,"seconds":2.9,"rotations":5}
+{"ts":1798778470582,"event":"call","seq":89,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":5}
+{"ts":1798778472961,"event":"call","seq":90,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":5}
+{"ts":1798778475815,"event":"call","seq":91,"attempt":1,"verdict":"ok","rc":0,"seconds":2.8,"rotations":5}
+{"ts":1798778478191,"event":"call","seq":92,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":5}
+{"ts":1798778478545,"event":"call","seq":93,"attempt":1,"verdict":"wall","rc":1,"seconds":0.3,"rotations":5}
+{"ts":1798778478623,"event":"wall.hit","seq":93,"rotations":5,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.196.81"}
+{"ts":1798778478727,"event":"heal.begin","rotations":5,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.196.81"}
+{"ts":1798778488899,"event":"rotation.observed","from":5,"to":6,"waited_s":10,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.78"}
+{"ts":1798778488913,"event":"bounce.begin"}
+{"ts":1798778491461,"event":"app.launch","display":":99"}
+{"ts":1798778496899,"event":"service.alive","url":"http://127.0.0.1:49374","waited_s":5}
+{"ts":1798778496977,"event":"egress.routing","waited_s":0,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.78"}
+{"ts":1798778497743,"event":"bounce.done","seconds":8.1}
+{"ts":1798778519222,"event":"gateway.ready","port":13430,"waited_s":22}
+{"ts":1798778522775,"event":"probe","phase":"heal","verdict":"ok","rc":0,"seconds":3.3}
+{"ts":1798778522194,"event":"heal.verified","probes":1,"seconds":43.5,"rotations":7,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.196.80"}
+{"ts":1798778524534,"event":"call","seq":93,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":7}
+{"ts":1798778528329,"event":"call","seq":94,"attempt":1,"verdict":"ok","rc":0,"seconds":3.4,"rotations":7}
+{"ts":1798778531278,"event":"call","seq":95,"attempt":1,"verdict":"ok","rc":0,"seconds":2.9,"rotations":7}
+{"ts":1798778535558,"event":"call","seq":96,"attempt":1,"verdict":"ok","rc":0,"seconds":4.2,"rotations":7}
+{"ts":1798778538153,"event":"call","seq":97,"attempt":1,"verdict":"ok","rc":0,"seconds":2.5,"rotations":7}
+{"ts":1798778540604,"event":"call","seq":98,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":7}
+{"ts":1798778543827,"event":"call","seq":99,"attempt":1,"verdict":"ok","rc":0,"seconds":3.2,"rotations":7}
+{"ts":1798778546583,"event":"call","seq":100,"attempt":1,"verdict":"ok","rc":0,"seconds":2.7,"rotations":7}
+{"ts":1798778548994,"event":"call","seq":101,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":7}
+{"ts":1798778551451,"event":"call","seq":102,"attempt":1,"verdict":"ok","rc":0,"seconds":2.2,"rotations":7}
+{"ts":1798778554501,"event":"call","seq":103,"attempt":1,"verdict":"ok","rc":0,"seconds":3.0,"rotations":7}
+{"ts":1798778557562,"event":"call","seq":104,"attempt":1,"verdict":"ok","rc":0,"seconds":3.0,"rotations":7}
+{"ts":1798778561357,"event":"call","seq":105,"attempt":1,"verdict":"ok","rc":0,"seconds":3.7,"rotations":7}
+{"ts":1798778563629,"event":"call","seq":106,"attempt":1,"verdict":"ok","rc":0,"seconds":2.2,"rotations":7}
+{"ts":1798778566356,"event":"call","seq":107,"attempt":1,"verdict":"ok","rc":0,"seconds":2.7,"rotations":7}
+{"ts":1798778569456,"event":"call","seq":108,"attempt":1,"verdict":"ok","rc":0,"seconds":3.0,"rotations":7}
+{"ts":1798778571788,"event":"call","seq":109,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":7}
+{"ts":1798778577892,"event":"call","seq":110,"attempt":1,"verdict":"ok","rc":0,"seconds":6.0,"rotations":7}
+{"ts":1798778580912,"event":"call","seq":111,"attempt":1,"verdict":"ok","rc":0,"seconds":2.5,"rotations":7}
+{"ts":1798778582528,"event":"call","seq":112,"attempt":1,"verdict":"ok","rc":0,"seconds":1.5,"rotations":7}
+{"ts":1798778585191,"event":"call","seq":113,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":7}
+{"ts":1798778587385,"event":"call","seq":114,"attempt":1,"verdict":"ok","rc":0,"seconds":2.1,"rotations":7}
+{"ts":1798778590531,"event":"call","seq":115,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":7}
+{"ts":1798778592466,"event":"call","seq":116,"attempt":1,"verdict":"ok","rc":0,"seconds":1.8,"rotations":7}
+{"ts":1798778595377,"event":"call","seq":117,"attempt":1,"verdict":"ok","rc":0,"seconds":2.9,"rotations":7}
+{"ts":1798778597712,"event":"call","seq":118,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":7}
+{"ts":1798778600631,"event":"call","seq":119,"attempt":1,"verdict":"ok","rc":0,"seconds":2.9,"rotations":7}
+{"ts":1798778602982,"event":"call","seq":120,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":7}
+{"ts":1798778607363,"event":"call","seq":121,"attempt":1,"verdict":"ok","rc":0,"seconds":4.0,"rotations":7}
+{"ts":1798778609201,"event":"call","seq":122,"attempt":1,"verdict":"ok","rc":0,"seconds":1.7,"rotations":7}
+{"ts":1798778611910,"event":"call","seq":123,"attempt":1,"verdict":"ok","rc":0,"seconds":2.7,"rotations":7}
+{"ts":1798778614216,"event":"call","seq":124,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":7}
+{"ts":1798778616578,"event":"call","seq":125,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":7}
+{"ts":1798778619340,"event":"call","seq":126,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":7}
+{"ts":1798778621285,"event":"call","seq":127,"attempt":1,"verdict":"ok","rc":0,"seconds":1.8,"rotations":7}
+{"ts":1798778623389,"event":"call","seq":128,"attempt":1,"verdict":"ok","rc":0,"seconds":2.1,"rotations":7}
+{"ts":1798778625748,"event":"call","seq":129,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":7}
+{"ts":1798778640446,"event":"call","seq":130,"attempt":1,"verdict":"ok","rc":0,"seconds":14.6,"rotations":7}
+{"ts":1798778642790,"event":"call","seq":131,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":7}
+{"ts":1798778645332,"event":"call","seq":132,"attempt":1,"verdict":"ok","rc":0,"seconds":2.5,"rotations":7}
+{"ts":1798778648666,"event":"call","seq":133,"attempt":1,"verdict":"ok","rc":0,"seconds":3.3,"rotations":7}
+{"ts":1798778651670,"event":"call","seq":134,"attempt":1,"verdict":"ok","rc":0,"seconds":2.6,"rotations":7}
+{"ts":1798778653769,"event":"call","seq":135,"attempt":1,"verdict":"ok","rc":0,"seconds":2.0,"rotations":7}
+{"ts":1798778656162,"event":"call","seq":136,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":7}
+{"ts":1798778658649,"event":"call","seq":137,"attempt":1,"verdict":"ok","rc":0,"seconds":2.4,"rotations":7}
+{"ts":1798778661488,"event":"call","seq":138,"attempt":1,"verdict":"ok","rc":0,"seconds":2.8,"rotations":7}
+{"ts":1798778664284,"event":"call","seq":139,"attempt":1,"verdict":"ok","rc":0,"seconds":2.7,"rotations":7}
+{"ts":1798778667102,"event":"call","seq":140,"attempt":1,"verdict":"ok","rc":0,"seconds":3.2,"rotations":7}
+{"ts":1798778667435,"event":"call","seq":141,"attempt":1,"verdict":"wall","rc":1,"seconds":0.3,"rotations":7}
+{"ts":1798778667518,"event":"wall.hit","seq":141,"rotations":7,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.196.80"}
+{"ts":1798778667619,"event":"heal.begin","rotations":7,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.196.80"}
+{"ts":1798778677779,"event":"rotation.observed","from":7,"to":8,"waited_s":10,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.78"}
+{"ts":1798778677792,"event":"bounce.begin"}
+{"ts":1798778680325,"event":"app.launch","display":":99"}
+{"ts":1798778685726,"event":"service.alive","url":"http://127.0.0.1:49374","waited_s":5}
+{"ts":1798778685797,"event":"egress.routing","waited_s":0,"transport":"WARP built-in (MASQUE)","exit_ip":"104.28.228.78"}
+{"ts":1798778685826,"event":"bounce.done","seconds":8.0}
+{"ts":1798778714844,"event":"gateway.ready","port":13430,"waited_s":28}
+{"ts":1798778717162,"event":"probe","phase":"heal","verdict":"ok","rc":0,"seconds":2.2}
+{"ts":1798778717284,"event":"heal.verified","probes":1,"seconds":49.7,"rotations":9,"transport":"WARP built-in (WireGuard)","exit_ip":"2a09:bac5:c82d:a0::10:478"}
+{"ts":1798778719805,"event":"call","seq":141,"attempt":1,"verdict":"ok","rc":0,"seconds":2.5,"rotations":9}
+{"ts":1798778723352,"event":"call","seq":142,"attempt":1,"verdict":"ok","rc":0,"seconds":3.2,"rotations":9}
+{"ts":1798778725338,"event":"call","seq":143,"attempt":1,"verdict":"ok","rc":0,"seconds":1.9,"rotations":9}
+{"ts":1798778728264,"event":"call","seq":144,"attempt":1,"verdict":"ok","rc":0,"seconds":2.9,"rotations":9}
+{"ts":1798778731395,"event":"call","seq":145,"attempt":1,"verdict":"ok","rc":0,"seconds":2.7,"rotations":9}
+{"ts":1798778733469,"event":"call","seq":146,"attempt":1,"verdict":"ok","rc":0,"seconds":2.0,"rotations":9}
+{"ts":1798778735395,"event":"call","seq":147,"attempt":1,"verdict":"ok","rc":0,"seconds":1.9,"rotations":9}
+{"ts":1798778737612,"event":"call","seq":148,"attempt":1,"verdict":"ok","rc":0,"seconds":2.2,"rotations":9}
+{"ts":1798778740357,"event":"call","seq":149,"attempt":1,"verdict":"ok","rc":0,"seconds":2.7,"rotations":9}
+{"ts":1798778742722,"event":"call","seq":150,"attempt":1,"verdict":"ok","rc":0,"seconds":2.3,"rotations":9}
+{"ts":1798778742783,"event":"run.summary","ok":145,"healed":4,"failed":1,"attempted":150,"calls":150,"rotations_start":0,"rotations_end":9,"elapsed_s":741,"stopped":"no"}

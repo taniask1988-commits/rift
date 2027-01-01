@@ -93,9 +93,10 @@ except Exception:
 }
 
 # Did the engine answer the free-tier wall anywhere in this turn's logs?
+# RIFT (phase 1): through the pattern table (rift_patterns.sh, sourced by
+# factory_common.sh), so a bare 429 or a content-filter refusal is not a wall.
 turn_hit_free_limit() {
-  { grep -ahiE 'free usage limit|provider\.free-limit|"429"|\b429\b' \
-      "$turn_event_log" 2>/dev/null || true; } | head -1 | grep -q .
+  rift_is_wall "$turn_event_log"
 }
 
 # Extract the assistant's text output from a turn's JSONL event log and keep

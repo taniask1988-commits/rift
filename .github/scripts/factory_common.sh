@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
+# RIFT (phase 1): the one pattern table for the free-tier wall. Upstream wording
+# drift lands in rift_patterns.sh, not in a copy of the regex here.
+# shellcheck source=rift_patterns.sh
+_RIFT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[ -f "$_RIFT_DIR/rift_patterns.sh" ] && . "$_RIFT_DIR/rift_patterns.sh"
+
 # --- Shared library for the Wazi Code CI template -----------------------------
 # Everything here is project-agnostic: model policy, one attached engine call,
 # quota self-heal, rate-limit detection, artifact/log helpers.
@@ -151,15 +157,17 @@ factory_wazi_app_heal() {
   return 0
 }
 
-# Detect a fast-fail rate-limit (429 / provider.free-limit) from the OpenCode
-# JSONL event log and stderr log. $1 = event log, $2 = stderr log, $3 = elapsed
-# seconds, $4 = max elapsed for a "fast" fail.
+# Detect a fast-fail free-tier wall from the OpenCode JSONL event log and
+# stderr log. $1 = event log, $2 = stderr log, $3 = elapsed seconds, $4 = max
+# elapsed for a "fast" fail. RIFT (phase 1): the wall is what the pattern table
+# calls `wall`; a bare 429 is not the wall, a content-filter refusal is not
+# either.
 opencode_hit_rate_limit() {
   local event_log="$1" stderr_log="$2" elapsed="$3" max_elapsed="$4"
   [ "$elapsed" -lt "$max_elapsed" ] || return 1
   [ -f "$event_log" ] || [ -f "$stderr_log" ] || return 1
   { cat "$event_log" 2>/dev/null || true; cat "$stderr_log" 2>/dev/null || true; } \
-    | grep -qiE 'provider\.free-limit|free.?limit|"429"|\b429\b' 2>/dev/null
+    | rift_is_wall -
 }
 
 # --- Artifact / log helpers ----------------------------------------------------
