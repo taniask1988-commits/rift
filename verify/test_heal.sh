@@ -76,6 +76,17 @@ PY2
   if [ "$VERBOSE" -eq 1 ]; then
     echo "    --- $(basename "$script") exit $rc ---"; sed 's/^/    out: /' "$T/stdout" | head -12; sed 's/^/    err: /' "$T/stderr" | head -8
   fi
+  # Keep what this run left behind, so a failure on another machine can be
+  # read from its log: the script's text, the events, the engine's calls, the
+  # ledger, the fake app's processes and the trigger files.
+  RUN_N=$((RUN_N+1)); local cap="$T/runs/$(printf '%02d' "$RUN_N")-$(basename "$events" .jsonl)"
+  mkdir -p "$cap"
+  cp "$T/stdout" "$T/stderr" "$T/verdicts" "$T/engine.log" "$cap/" 2>/dev/null
+  cp "$events" "$cap/events.jsonl" 2>/dev/null
+  cp "$T/home/.config/ai.wazicode.desktop/egress/egress.json" "$cap/" 2>/dev/null
+  cp "$T/app.log" "$cap/" 2>/dev/null
+  { ps -eo pid,ppid,etimes,args | grep -E 'fake_app|ai\.wazicode' | grep -v grep; ls -la "$T" | grep -E 'rotate|verdicts'; } > "$cap/state.txt" 2>&1
+  LAST_RUNS_LIST="$cap${LAST_RUNS_LIST:+$'\n'$LAST_RUNS_LIST}"
   return $rc
 }
 
@@ -93,7 +104,7 @@ print("" if last is None else last.get(key, ""))
 ' "$1" "$2" "$3"
 }
 
-PASS=0; FAIL=0
+PASS=0; FAIL=0; RUN_N=0; LAST_RUNS_LIST=""
 expect() {  # expect <label> <got> <want>
   if [ "$2" = "$3" ]; then PASS=$((PASS+1)); [ $VERBOSE -eq 1 ] && echo "  ok   $1: $2"
   else FAIL=$((FAIL+1)); echo "  FAIL $1: got '$2', want '$3'"; fi
@@ -304,4 +315,23 @@ run_env "$OURS" "$T/ours.jsonl" other ok >/dev/null 2>&1
 expect "no proxyUrl in events" "$(grep -c 'proxyUrl\|wazi:wazi@' "$T/ours.jsonl")" "0"
 
 echo "=== $PASS expectations hold, $FAIL failed ==="
+if [ "$FAIL" -ne 0 ]; then
+  # The last six runs, newest first, as each left the fake machine.
+  printf '%s\n' "$LAST_RUNS_LIST" | head -6 | while IFS= read -r cap; do
+    echo "--- run $(basename "$cap") ---"
+    sed 's/^/    out: /' "$cap/stdout" | tail -14
+    sed 's/^/    err: /' "$cap/stderr" | tail -4
+    echo "    engine calls: $(tr '\n' ' ' < "$cap/engine.log")"
+    echo "    ledger: $(cut -c1-400 "$cap/egress.json")"
+    sed 's/^/    state: /' "$cap/state.txt"
+    [ -s "$cap/app.log" ] && sed 's/^/    app log: /' "$cap/app.log" | tail -4
+    echo "    events: $(python3 -c '
+import json, sys
+for line in open(sys.argv[1]):
+    d = json.loads(line)
+    extra = {k: d[k] for k in ("probes", "exits", "verdict", "reason", "waited_s", "seconds") if k in d}
+    print(d["event"] + (" " + json.dumps(extra) if extra else ""))
+' "$cap/events.jsonl" 2>/dev/null | tr '\n' ';')"
+  done
+fi
 [ "$FAIL" -eq 0 ]

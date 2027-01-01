@@ -1,4 +1,4 @@
-# red run for heal-one-exit, seeded by scripts/seed_red.py from b934289
+# red run for heal-one-exit, seeded by scripts/seed_red.py from 26ed5c5
 # defect: the heal gives up after one walled exit (the behaviour that lost call 40 on GitHub)
 # file: .github/scripts/start_wazi_app.sh
 # command (in a git-archive copy): UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh
