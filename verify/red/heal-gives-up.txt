@@ -1,4 +1,4 @@
-# red run for heal-gives-up, seeded by scripts/seed_red.py from 2761874
+# red run for heal-gives-up, seeded by scripts/seed_red.py from 79d426f
 # defect: the heal probes once after a bounce and gives up (the template's phase-0 behaviour)
 # file: .github/scripts/start_wazi_app.sh
 # command (in a git-archive copy): UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh
@@ -26,12 +26,8 @@ S6 rotation timeout, then a probe that needs a retry
 S7 rotation observed
 S9 the first exit is already at the wall (finding F7): move to the next rotation
 S10 exit budget exhausted (2 exits, all at the wall)
-  FAIL probes made (one per exit): got '1', want '2'
-  FAIL bounces (one per exit): got '1', want '2'
-  FAIL event heal.failed exits: got '1', want '2'
-  FAIL event heal.exhausted count (one per given-up exit): got '0', want '1'
 S11 slow machine: seconds agree with the line's own timestamp
   FAIL exit (ours): got '1', want '0'
   FAIL heal verified: got '0', want '1'
 S8 events carry no credential
-=== 43 expectations hold, 18 failed ===
+=== 47 expectations hold, 14 failed ===

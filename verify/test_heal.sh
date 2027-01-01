@@ -236,6 +236,18 @@ expect "exit (ours)" "$ours_rc" "0"
 expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$T/ours.jsonl" >/dev/null 2>&1 && echo yes || echo no)" "yes"
 expect "heal verified" "$(grep -c '"event":"heal.verified"' "$T/ours.jsonl")" "1"
 
+# S12: the mirror image: fast at the start, slow from the second second on, so
+# the heal's ending line is the one written after slow field reads.
+mkdir -p "$T/slowbin2"
+printf '#!/usr/bin/env bash\n[ "$(date +%%s)" -ge %s ] && sleep 0.3\nexec %s "$@"\n' \
+  "$(( $(date +%s) + 2 ))" "$(command -v python3)" > "$T/slowbin2/python3"
+chmod +x "$T/slowbin2/python3"
+SLOW_PATH_PREFIX="$T/slowbin2" run_env "$OURS" "$T/ours.jsonl" other ok; ours_rc=$?
+echo "S12 slow at the end: seconds agree with the line's own timestamp"
+expect "exit (ours)" "$ours_rc" "0"
+expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$T/ours.jsonl" >/dev/null 2>&1 && echo yes || echo no)" "yes"
+expect "heal verified" "$(grep -c '"event":"heal.verified"' "$T/ours.jsonl")" "1"
+
 # S8: events never leak a gateway URL or password.
 echo "S8 events carry no credential"
 run_env "$OURS" "$T/ours.jsonl" other ok >/dev/null 2>&1

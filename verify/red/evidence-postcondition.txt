@@ -1,0 +1,35 @@
+# red run for evidence-postcondition, seeded by scripts/seed_red.py from 79d426f
+# defect: the verdict ignores every summary contradiction (status looks only at unanswered calls)
+# file: scripts/smoke_evidence.py
+# command (in a git-archive copy): python3 -I verify/properties_evidence.py
+# exit: 1
+model states visited: 27864 (expected 27864)
+  state          27864 checks
+  transition     27864 checks
+  precondition       5 checks
+  postcondition  27864 checks
+  invariant      27864 checks
+  liveness       27865 checks
+  sampled text    20000 cases (level sampled, seed 20261231)
+properties: 6 kinds, exhaustive over 27864 states, 20000 sampled texts
+FAIL (228):
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary adds up to 2 calls (1 ok + 1 healed + 0 failed) but names 1', 'summary says 2 call(s) answered (1 ok + 1 healed), raw files show 1']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary adds up to 0 calls (0 ok + 0 healed + 0 failed) but names 1', 'summary says 0 call(s) answered (0 ok + 0 healed), raw files show 1']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 1 failed call(s), raw files show 0', 'summary lacks ok/healed/failed counts, so its arithmetic was not checked']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 1 failed call(s), raw files show 0', 'summary lacks ok/healed/failed counts, so its arithmetic was not checked']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 1 failed call(s), raw files show 0', 'summary lacks ok/healed/failed counts, so its arithmetic was not checked']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 1 failed call(s), raw files show 0', 'summary lacks ok/healed/failed counts, so its arithmetic was not checked']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 1 failed call(s), raw files show 0', 'summary adds up to 2 calls (1 ok + 0 healed + 1 failed) but names 1']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 1 failed call(s), raw files show 0', 'summary adds up to 3 calls (1 ok + 1 healed + 1 failed) but names 1', 'summary says 2 call(s) answered (1 ok + 1 healed), raw files show 1']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 1 failed call(s), raw files show 0', 'summary lacks ok/healed/failed counts, so its arithmetic was not checked']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 1 failed call(s), raw files show 0', 'summary says 0 call(s) answered (0 ok + 0 healed), raw files show 1']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 1 failed call(s), raw files show 0', 'summary adds up to 2 calls (0 ok + 1 healed + 1 failed) but names 1']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 2 failed call(s), raw files show 0', 'summary lacks ok/healed/failed counts, so its arithmetic was not checked']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 2 failed call(s), raw files show 0', 'summary lacks ok/healed/failed counts, so its arithmetic was not checked']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 2 failed call(s), raw files show 0', 'summary lacks ok/healed/failed counts, so its arithmetic was not checked']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 2 failed call(s), raw files show 0', 'summary lacks ok/healed/failed counts, so its arithmetic was not checked']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 2 failed call(s), raw files show 0', 'summary adds up to 3 calls (1 ok + 0 healed + 2 failed) but names 1']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 2 failed call(s), raw files show 0', 'summary adds up to 4 calls (1 ok + 1 healed + 2 failed) but names 1', 'summary says 2 call(s) answered (1 ok + 1 healed), raw files show 1']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 2 failed call(s), raw files show 0', 'summary lacks ok/healed/failed counts, so its arithmetic was not checked']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 2 failed call(s), raw files show 0', 'summary adds up to 2 calls (0 ok + 0 healed + 2 failed) but names 1', 'summary says 0 call(s) answered (0 ok + 0 healed), raw files show 1']
+  postcondition: PASS with unanswered=[] reasons=['all 1 calls answered with their own marker', 'summary counts 2 failed call(s), raw files show 0', 'summary adds up to 3 calls (0 ok + 1 healed + 2 failed) but names 1']

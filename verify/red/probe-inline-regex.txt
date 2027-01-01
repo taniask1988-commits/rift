@@ -1,0 +1,10 @@
+# red run for probe-inline-regex, seeded by scripts/seed_red.py from 79d426f
+# defect: the lifecycle probe decides 'wall' with its own copy of the regex again, where a bare 429 counts
+# file: .github/scripts/start_wazi_app.sh
+# command (in a git-archive copy): bash verify/test_patterns.sh
+# exit: 1
+FAIL probe-inline-regex (exit 1): the check exited non-zero; see its output below
+=== pattern table: free-tier wall, content filter first, bare 429 rejected ===
+  FAIL the lifecycle probe asks the table
+  FAIL no inline copy of the wall regex is left in a consumer
+=== 32 cases hold, 2 failed ===

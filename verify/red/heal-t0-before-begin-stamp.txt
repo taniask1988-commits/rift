@@ -1,0 +1,20 @@
+# red run for heal-t0-before-begin-stamp, seeded by scripts/seed_red.py from 79d426f
+# defect: the heal's clock starts before its heal.begin line is stamped, so seconds includes the begin line's own field reads
+# file: .github/scripts/start_wazi_app.sh
+# command (in a git-archive copy): UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh
+# exit: 1
+upstream reference: the template with its app process pattern suffixed -fake (no other change)
+=== heal scenarios: ours (phase 1) vs upstream template c909c57e, same fake machine ===
+S1 first probe answers
+S2 first probe fails empty, second answers (finding F1)
+S3 two probes fail, third answers
+S4 probe budget exhausted (3 tries, engine answers on the 4th)
+S5 wall with no rotation observed (no next exit; same as upstream)
+S6 rotation timeout, then a probe that needs a retry
+S7 rotation observed
+S9 the first exit is already at the wall (finding F7): move to the next rotation
+S10 exit budget exhausted (2 exits, all at the wall)
+S11 slow machine: seconds agree with the line's own timestamp
+  FAIL events validate: got 'no', want 'yes'
+S8 events carry no credential
+=== 60 expectations hold, 1 failed ===

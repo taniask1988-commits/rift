@@ -44,3 +44,33 @@ ts	id	event	commit	hash	note	result
 2026-12-31T16:26:42Z	evidence-liveness	sync	721d8b6	f3eecb3455e96159	Round-2 review F5: load_evidence refuses a summary whose verdict word is missing or unknown and whose ok count does not parse; read_output catches OSError (unreadable file -> UNVERIFIED); 41 tests; 7 seeded defects red after a passing control	holds
 2026-12-31T16:33:40Z	waived-github-scripts-wazi-patch-cli-py	waive	0ad00cd		Upstream template file, byte-identical to c909c57e; phase 0 changes no template file, and its own 3 unit tests run in CI.	waived
 2026-12-31T16:33:40Z	waived-github-scripts-test-wazi-patch-cli-py	waive	0ad00cd		Upstream template test file, byte-identical to c909c57e.	waived
+2027-01-01T05:47:06Z	patterns-order	add	79d426f	5e1cad3e34a9854f	rift_classify_text answers filtered whenever a content-filter marker is present, even beside wall wording, because the filter check runs before the quota checks.	unchecked
+2027-01-01T05:47:06Z	patterns-bare-429	add	79d426f	5e1cad3e34a9854f	A text counts as the wall only with free/quota wording, or with a 429 or rate limit within 80 characters of free/quota wording; a bare 429 or rate limit is other.	unchecked
+2027-01-01T05:47:07Z	agent-task-inline-regex	add	79d426f	5ac1023b91236da1	run_agent_task.sh decides that a turn met the wall through rift_is_wall, the pattern table, never through a copy of the regex.	unchecked
+2027-01-01T05:47:07Z	factory-inline-regex	add	79d426f	8096860b270d0f07	opencode_hit_rate_limit in factory_common.sh classifies through the pattern table: the free-limit text is the wall, a bare 429 is not.	unchecked
+2027-01-01T05:47:07Z	probe-inline-regex	add	79d426f	63fb131d0eb6fb49	start_wazi_app.sh's probe decides that an answer is the wall through rift_is_wall, the pattern table.	unchecked
+2027-01-01T05:47:07Z	doctor-blind-staged-copy	add	79d426f	5a24a1b2bd6b4adb	rift doctor exits 1 and names the staged-copy check when the staged CLI differs from the app's patched CLI, and --repair makes the two files identical again.	unchecked
+2027-01-01T05:47:07Z	events-false-verified	add	79d426f	c1e29ea968c4146f	recount() reports a problem when heal.verified is written without a last heal probe that answered, when probes disagrees with the heal probes logged, or when seconds disagrees with the timestamps.	unchecked
+2027-01-01T05:47:07Z	events-wall-no-rotation	add	79d426f	c1e29ea968c4146f	recount() reports a problem when a heal probe on a walled exit is followed by another heal probe with no rotation.observed in between.	unchecked
+2027-01-01T05:47:08Z	events-exits-mismatch	add	79d426f	c1e29ea968c4146f	recount() reports a problem when exits on a heal's ending event differs from the bounce.begin events logged in that heal.	unchecked
+2027-01-01T05:47:08Z	events-silent-exhausted	add	79d426f	c1e29ea968c4146f	recount() reports a problem when a heal logs more bounces than heal.exhausted events plus one, or a heal.exhausted at or over max_exits, or one that does not follow a wall probe.	unchecked
+2027-01-01T05:47:08Z	patterns-order	run	79d426f	5e1cad3e34a9854f	exit 0, 0.4 s	holds
+2027-01-01T05:47:08Z	patterns-bare-429	run	79d426f	5e1cad3e34a9854f	exit 0, 0.4 s	holds
+2027-01-01T05:47:09Z	agent-task-inline-regex	run	79d426f	5ac1023b91236da1	exit 0, 0.4 s	holds
+2027-01-01T05:47:09Z	factory-inline-regex	run	79d426f	8096860b270d0f07	exit 0, 0.4 s	holds
+2027-01-01T05:47:10Z	probe-inline-regex	run	79d426f	63fb131d0eb6fb49	exit 0, 0.4 s	holds
+2027-01-01T05:47:11Z	doctor-blind-staged-copy	run	79d426f	5a24a1b2bd6b4adb	exit 0, 0.4 s	holds
+2027-01-01T05:47:11Z	events-false-verified	run	79d426f	c1e29ea968c4146f	exit 0, 0.2 s	holds
+2027-01-01T05:47:11Z	events-wall-no-rotation	run	79d426f	c1e29ea968c4146f	exit 0, 0.2 s	holds
+2027-01-01T05:47:12Z	events-exits-mismatch	run	79d426f	c1e29ea968c4146f	exit 0, 0.2 s	holds
+2027-01-01T05:47:12Z	events-silent-exhausted	run	79d426f	c1e29ea968c4146f	exit 0, 0.2 s	holds
+2027-01-01T05:48:28Z	patterns-order	run	79d426f	5e1cad3e34a9854f	exit 0, 0.4 s	holds
+2027-01-01T05:48:29Z	patterns-bare-429	run	79d426f	5e1cad3e34a9854f	exit 0, 0.4 s	holds
+2027-01-01T05:48:29Z	agent-task-inline-regex	run	79d426f	5ac1023b91236da1	exit 0, 0.4 s	holds
+2027-01-01T05:48:30Z	factory-inline-regex	run	79d426f	8096860b270d0f07	exit 0, 0.4 s	holds
+2027-01-01T05:48:31Z	probe-inline-regex	run	79d426f	63fb131d0eb6fb49	exit 0, 0.4 s	holds
+2027-01-01T05:48:31Z	doctor-blind-staged-copy	run	79d426f	5a24a1b2bd6b4adb	exit 0, 0.4 s	holds
+2027-01-01T05:48:32Z	events-false-verified	run	79d426f	c1e29ea968c4146f	exit 0, 0.2 s	holds
+2027-01-01T05:48:32Z	events-wall-no-rotation	run	79d426f	c1e29ea968c4146f	exit 0, 0.2 s	holds
+2027-01-01T05:48:32Z	events-exits-mismatch	run	79d426f	c1e29ea968c4146f	exit 0, 0.2 s	holds
+2027-01-01T05:48:33Z	events-silent-exhausted	run	79d426f	c1e29ea968c4146f	exit 0, 0.2 s	holds

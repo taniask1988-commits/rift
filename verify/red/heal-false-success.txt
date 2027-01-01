@@ -1,4 +1,4 @@
-# red run for heal-false-success, seeded by scripts/seed_red.py from 2761874
+# red run for heal-false-success, seeded by scripts/seed_red.py from 79d426f
 # defect: the heal reports verified on any verdict except the wall
 # file: .github/scripts/start_wazi_app.sh
 # command (in a git-archive copy): UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh
@@ -6,7 +6,6 @@
 upstream reference: the template with its app process pattern suffixed -fake (no other change)
 === heal scenarios: ours (phase 1) vs upstream template c909c57e, same fake machine ===
 S1 first probe answers
-  FAIL stdout byte-identical to upstream: got 'no', want 'yes'
 S2 first probe fails empty, second answers (finding F1)
   FAIL probes made (ours): got '1', want '2'
   FAIL event heal.verified probes: got '1', want '2'
@@ -31,4 +30,4 @@ S10 exit budget exhausted (2 exits, all at the wall)
 S11 slow machine: seconds agree with the line's own timestamp
   FAIL events validate: got 'no', want 'yes'
 S8 events carry no credential
-=== 46 expectations hold, 15 failed ===
+=== 47 expectations hold, 14 failed ===

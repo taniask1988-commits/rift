@@ -1,0 +1,12 @@
+# red run for patterns-bare-429, seeded by scripts/seed_red.py from 79d426f
+# defect: a bare 429 counts as the wall
+# file: .github/scripts/rift_patterns.sh
+# command (in a git-archive copy): bash verify/test_patterns.sh
+# exit: 1
+FAIL patterns-bare-429 (exit 1): FAIL bare 429: got 'wall', want 'other' for: HTTP 429 Too Many Requests
+=== pattern table: free-tier wall, content filter first, bare 429 rejected ===
+  FAIL bare 429: got 'wall', want 'other' for: HTTP 429 Too Many Requests
+  FAIL bare 429, digits only: got 'wall', want 'other' for: 429
+  FAIL rate limit without quota wording: got 'wall', want 'other' for: rate limit exceeded, retry after 30s
+  FAIL factory library classifies bare: got '0', want '1'
+=== 30 cases hold, 4 failed ===

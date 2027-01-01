@@ -1,0 +1,11 @@
+# red run for factory-inline-regex, seeded by scripts/seed_red.py from 79d426f
+# defect: the factory library goes back to its own copy of the wall regex, where a bare 429 counts
+# file: .github/scripts/factory_common.sh
+# command (in a git-archive copy): bash verify/test_patterns.sh
+# exit: 1
+FAIL factory-inline-regex (exit 1): FAIL factory library classifies bare: got '0', want '1'
+=== pattern table: free-tier wall, content filter first, bare 429 rejected ===
+  FAIL the factory library asks the table
+  FAIL factory library classifies bare: got '0', want '1'
+  FAIL factory library classifies wall: got '1', want '0'
+=== 31 cases hold, 3 failed ===

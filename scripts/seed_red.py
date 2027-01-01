@@ -264,9 +264,13 @@ def main(argv: list[str]) -> int:
                 f"# exit: {proc.returncode}",
                 "",
             ]
-            (red_dir / f"{d['id']}.txt").write_text("\n".join(header) + out)
             lines = [l.strip() for l in out.splitlines() if "FAIL" in l and ":" in l]
-            print(f"red       {d['id']}: exit {proc.returncode} — {(lines[0] if lines else 'see file')[:110]}")
+            first = (lines[0] if lines else "the check exited non-zero; see its output below")
+            # One line at column 0 that starts with FAIL: what the ledger tool reads as
+            # proof that this run shows the check failing (verify/red/<id>.txt).
+            body = f"FAIL {d['id']} (exit {proc.returncode}): {first}\n" + out
+            (red_dir / f"{d['id']}.txt").write_text("\n".join(header) + body)
+            print(f"red       {d['id']}: exit {proc.returncode} — {first[:110]}")
     if survived:
         print(f"\n{len(survived)} check(s) survived their defect: {', '.join(survived)}")
         return 1

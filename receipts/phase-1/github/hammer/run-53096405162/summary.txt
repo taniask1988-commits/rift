@@ -1,0 +1,10 @@
+=== Wazi quota smoke summary ===
+calls_ok: 147/150
+calls_healed_after_rotation: 3
+calls_failed: 0
+app_rotations_during_run: 0 -> 6
+exit_ips_seen: 104.28.210.135 104.28.242.135 104.28.242.136 2a09:bac5:9f22:2446::39d:39
+elapsed_s: 524
+events_file: /tmp/wazi-smoke/events.jsonl
+stopped_early: no
+VERDICT: PASS — every call answered; quota never stopped the workload.

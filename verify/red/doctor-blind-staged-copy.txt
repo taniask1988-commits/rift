@@ -1,0 +1,17 @@
+# red run for doctor-blind-staged-copy, seeded by scripts/seed_red.py from 79d426f
+# defect: the doctor accepts any staged copy without comparing hashes
+# file: .github/scripts/rift_doctor.sh
+# command (in a git-archive copy): bash verify/test_doctor.sh
+# exit: 1
+FAIL doctor-blind-staged-copy (exit 1): FAIL exit: got '0', want '1'
+=== rift doctor: control, planted faults, repair (throwaway layout) ===
+control: clean layout
+planted: staged copy corrupted
+  FAIL exit: got '0', want '1'
+  FAIL names the staged copy: got '0', want '1'
+  FAIL event doctor.check staged-copy fail: got '0', want '1'
+repair: --repair on the same layout
+planted: unpatched CLI
+  FAIL names the staged copy too (it differs and is unpatched): got '0', want '1'
+planted: wrong engine version
+=== 10 expectations hold, 4 failed ===

@@ -1,0 +1,56 @@
+name: RIFT bars
+
+# RIFT's own gates on a GitHub runner (BRIEF.md section 7): the cold-start bar
+# (the attached engine against the bare opencode CLI on the same runner) and
+# `rift doctor` with a gateable exit code. Runs on demand and for every release
+# tag; the receipt is uploaded as an artifact and kept under receipts/.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["phase-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  bars:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - name: Restore Wazi app cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
+        with:
+          path: |
+            ~/.local/bin/opencode
+            ~/wazi
+          key: wazi-app-3.0.0-v1
+
+      - name: Install Wazi Code app (engine + egress runtime)
+        run: bash .github/scripts/install_wazi_cli.sh
+
+      - name: Cold-start bar, bare opencode CLI (before the app is ever started)
+        run: bash scripts/cold_start_bar.sh "$RUNNER_TEMP/cold-start" bare
+
+      - name: Cold-start bar, rift attached path (cold start, engine stage, warm calls)
+        run: bash scripts/cold_start_bar.sh "$RUNNER_TEMP/cold-start" rift
+
+      - name: Cold-start bar verdict
+        run: bash scripts/cold_start_bar.sh "$RUNNER_TEMP/cold-start" verdict
+
+      - name: rift doctor (exit code gates)
+        run: |
+          bash .github/scripts/rift_doctor.sh
+          bash .github/scripts/rift_doctor.sh --json > "$RUNNER_TEMP/cold-start/doctor.json"
+
+      - name: Upload the receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: rift-bars-${{ github.run_id }}
+          retention-days: 30
+          path: ${{ runner.temp }}/cold-start/
+          if-no-files-found: ignore
