@@ -9,9 +9,10 @@
 #   H3 transient       call 1 fails for a non-quota reason, its one retry
 #                      answers (finding F2)                    -> PASS, one call.retry
 #   H4 stop rule       every call fails (finding F6)           -> stopped after 3, FAIL
-#   H5 lock            a live run holds the folder             -> refused, no call made
+#   H5 lock            a live run holds the app (any folder)    -> refused, no call made
 #   H6 archive         an older run's files are in the folder (finding F5)
 #                                                               -> moved aside first, never mixed in
+#   H7 events blocked  the event log cannot be written           -> FAIL, the summary says so
 #
 # Run:  bash verify/test_smoke_harness.sh [-v]
 # Exit: 0 when every expectation holds; 1 otherwise.
@@ -45,6 +46,7 @@ JSON
         RIFT_ARCHIVE_ROOT="$ARCHIVE" WAZI_SMOKE_CALLS=5 WAZI_SMOKE_CALL_TIMEOUT=20 \
         WAZI_SMOKE_TRANSIENT_RETRY_S="${WAZI_SMOKE_TRANSIENT_RETRY_S:-0}" \
         ${WAZI_SMOKE_MAX_FAILS:+"WAZI_SMOKE_MAX_FAILS=$WAZI_SMOKE_MAX_FAILS"} \
+        ${RIFT_SMOKE_LOCK_DIR:+"RIFT_SMOKE_LOCK_DIR=$RIFT_SMOKE_LOCK_DIR"} \
         bash "$SMOKE" 2>&1)"
   RC=$?
   if [ "$VERBOSE" -eq 1 ]; then printf '%s\n' "$OUT" | sed 's/^/    | /'; fi
@@ -71,6 +73,8 @@ expect "exit" "$rc" "0"
 expect "calls_ok" "$(summary_value calls_ok)" "5/5"
 expect "verdict" "$(printf '%s\n' "$OUT" | grep -c 'VERDICT: PASS')" "1"
 expect "summary names the events file" "$(summary_line events_file)" "events_file: $EVENTS"
+expect "summary counts the answered calls" "$(summary_value calls_answered)" "5/5"
+expect "summary says the events are complete" "$(summary_value events_complete | cut -c1-2)" "ye"
 expect "stopped_early" "$(summary_value stopped_early)" "no"
 expect "engine runs" "$(grep -c . "$T/engine.log")" "5"
 expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$EVENTS" >/dev/null 2>&1 && echo yes || echo no)" "yes"
@@ -111,13 +115,13 @@ expect "engine runs (3 calls, 3 retries)" "$(grep -c . "$T/engine.log")" "6"
 expect "verdict" "$(printf '%s\n' "$OUT" | grep -c 'VERDICT: FAIL')" "1"
 expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$EVENTS" >/dev/null 2>&1 && echo yes || echo no)" "yes"
 
-echo "H5 lock: a live run holds the folder"
-mkdir -p "$RUN/.lock"; echo $$ > "$RUN/.lock/pid"
-run_smoke ok ok ok ok ok; rc=$RC
+echo "H5 lock: a live run holds the app, from another folder"
+LOCK="$T/machine.lock"; mkdir -p "$LOCK"; echo "$$ $T/other-run" > "$LOCK/pid"
+RIFT_SMOKE_LOCK_DIR="$LOCK" run_smoke ok ok ok ok ok; rc=$RC
 expect "exit" "$rc" "3"
-expect "refusal names the holder" "$(printf '%s\n' "$OUT" | grep -c "another smoke run holds $RUN (pid $$)")" "1"
+expect "refusal names the holder and its folder" "$(printf '%s\n' "$OUT" | grep -c "another smoke run is active on this machine (pid $$, folder $T/other-run)")" "1"
 expect "no call made" "$(grep -c . "$T/engine.log")" "0"
-rm -rf "$RUN/.lock"
+rm -rf "$LOCK"
 
 echo "H6 archive: an older run's evidence is moved aside first (finding F5)"
 rm -rf "$RUN" "$ARCHIVE"; mkdir -p "$RUN"
@@ -133,6 +137,15 @@ expect "old events kept in the archive" "$(grep -c '"calls":1' "$ARCHIVE"/*-prev
 expect "new summary is not the old one" "$(grep -c 'previous run' "$RUN/summary.txt")" "0"
 expect "new events hold only this run" "$(grep -c '"calls":1,' "$EVENTS")" "0"
 expect "one archive folder" "$(ls "$ARCHIVE" | wc -l)" "1"
+
+echo "H7 events blocked: the run cannot write its event log, so it is not PASS"
+rm -rf "$RUN" "$ARCHIVE"; mkdir -p "$RUN/events.jsonl"
+run_smoke ok ok ok ok ok; rc=$RC
+expect "exit" "$rc" "1"
+expect "every call still answered" "$(summary_value calls_answered)" "5/5"
+expect "summary says the events are incomplete" "$(summary_value events_complete | cut -c1-2)" "no"
+expect "verdict is FAIL and says why" "$(printf '%s\n' "$OUT" | grep -c 'VERDICT: FAIL — every call answered, but the event log')" "1"
+rmdir "$RUN/events.jsonl"
 
 echo "=== $PASS expectations hold, $FAIL failed ==="
 [ "$FAIL" -eq 0 ]

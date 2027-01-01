@@ -168,12 +168,32 @@ DEFECTS = [
          new='''  if [ "$CONSEC_FAILS" -ge 999999 ]; then  # SEEDED: no stop rule
 '''),
     dict(id="harness-no-lock", file=SMOKE_SH, cmd=HARNESS,
-         what="a second smoke run writes into the folder a live run holds",
-         old='''    echo "::error:: another smoke run holds $BASE_DIR (pid $(cat "$LOCK_DIR/pid")); refusing to write into its evidence." >&2
+         what="a second smoke run drives the app while a live run holds it",
+         old='''    echo "::error:: another smoke run is active on this machine (pid $(cut -d' ' -f1 "$LOCK_DIR/pid"), folder $(cut -d' ' -f2- "$LOCK_DIR/pid")); two runs would drive one app." >&2
     exit 3
 ''',
-         new='''    echo "::error:: another smoke run holds $BASE_DIR (pid $(cat "$LOCK_DIR/pid")); refusing to write into its evidence." >&2
+         new='''    echo "::error:: another smoke run is active on this machine (pid $(cut -d' ' -f1 "$LOCK_DIR/pid"), folder $(cut -d' ' -f2- "$LOCK_DIR/pid")); two runs would drive one app." >&2
     :  # SEEDED: refuses in words only
+'''),
+    dict(id="harness-events-incomplete", file=SMOKE_SH, cmd=HARNESS,
+         what="a run whose event log is incomplete still says PASS",
+         old='''[ "${EVENTS_BEGINS:-0}" -ge 1 ] && [ "${EVENTS_SUMMARIES:-0}" -ge 1 ] && EVENTS_COMPLETE=yes
+''',
+         new='''EVENTS_COMPLETE=yes  # SEEDED: never checked
+'''),
+    dict(id="events-run-without-begin", file=EVENTS_VALIDATOR, cmd=EVENTS,
+         what="the validator accepts a run whose run.begin line never landed",
+         old='''    if run_events[0].get("event") != "run.begin":
+        problems.append("a run's first event is not run.begin")
+''',
+         new='''    pass  # SEEDED: a run may start anywhere
+'''),
+    dict(id="events-summary-calls-mismatch", file=EVENTS_VALIDATOR, cmd=EVENTS,
+         what="the validator accepts a summary whose attempted count disagrees with the calls logged",
+         old='''    if len(attempted) != summary.get("attempted"):
+        problems.append(f"run.summary says attempted={summary.get('attempted')} but {len(attempted)} call(s) have a first attempt in the log")
+''',
+         new='''    pass  # SEEDED: attempted is not compared with the calls
 '''),
     dict(id="harness-no-archive", file=SMOKE_SH, cmd=HARNESS,
          what="an older run's evidence stays in the folder and is mixed into the new run (phase-0 finding F5)",

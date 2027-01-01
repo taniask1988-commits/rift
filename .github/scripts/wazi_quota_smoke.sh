@@ -26,20 +26,22 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 BASE_DIR="${RIFT_RUN_DIR:-/tmp/wazi-smoke}"
 RIFT_ARCHIVE_ROOT="${RIFT_ARCHIVE_ROOT:-/tmp/rift-runs}"
-# RIFT (phase 1): one run at a time per folder, and no stale evidence from an
-# earlier run. The lock is a directory, which mkdir creates atomically. The
+# RIFT (phase 1): one run at a time per app, whichever folder it writes to, and
+# no stale evidence from an earlier run. The lock is a directory, which mkdir
+# creates atomically; it is keyed by user, not by run folder, because two runs
+# in two folders would still drive the one app (review round 1, F12). The
 # previous contents are archived under RIFT_ARCHIVE_ROOT, never deleted.
-LOCK_DIR="$BASE_DIR/.lock"
+LOCK_DIR="${RIFT_SMOKE_LOCK_DIR:-${XDG_RUNTIME_DIR:-/tmp}/rift-smoke-$(id -u).lock}"
 if ! mkdir "$BASE_DIR" 2>/dev/null; then :; fi
 if ! mkdir "$LOCK_DIR" 2>/dev/null; then
-  if [ -f "$LOCK_DIR/pid" ] && kill -0 "$(cat "$LOCK_DIR/pid" 2>/dev/null)" 2>/dev/null; then
-    echo "::error:: another smoke run holds $BASE_DIR (pid $(cat "$LOCK_DIR/pid")); refusing to write into its evidence." >&2
+  if [ -f "$LOCK_DIR/pid" ] && kill -0 "$(cut -d' ' -f1 "$LOCK_DIR/pid" 2>/dev/null)" 2>/dev/null; then
+    echo "::error:: another smoke run is active on this machine (pid $(cut -d' ' -f1 "$LOCK_DIR/pid"), folder $(cut -d' ' -f2- "$LOCK_DIR/pid")); two runs would drive one app." >&2
     exit 3
   fi
-  echo "::warning:: removing a stale lock in $BASE_DIR (no live process)." >&2
-  rm -rf "$LOCK_DIR"; mkdir "$LOCK_DIR" || { echo "::error:: cannot lock $BASE_DIR" >&2; exit 3; }
+  echo "::warning:: removing a stale lock $LOCK_DIR (no live process)." >&2
+  rm -rf "$LOCK_DIR"; mkdir "$LOCK_DIR" || { echo "::error:: cannot lock $LOCK_DIR" >&2; exit 3; }
 fi
-echo $$ > "$LOCK_DIR/pid"
+echo "$$ $BASE_DIR" > "$LOCK_DIR/pid"
 trap 'rm -rf "$LOCK_DIR"' EXIT
 if ls "$BASE_DIR"/summary.txt "$BASE_DIR"/call_*.out >/dev/null 2>&1; then
   ARCHIVE="$RIFT_ARCHIVE_ROOT/$(date -u +%Y%m%dT%H%M%SZ)-previous"
@@ -210,26 +212,37 @@ CONSEC_FAILS=0
 
 ROTS_END="$(egress_rotations)"
 ELAPSED=$(( $(date +%s) - START_TS ))
+# RIFT (review round 1, F6): a PASS needs its own evidence. The run's last
+# line is written first, then the file is read back: a run whose event log did
+# not take its first and last line cannot be read back, so it is not PASS.
+rift_emit run.summary "ok=$OK" "healed=$HEALED" "failed=$FAILED" "attempted=$((seq-1))" "calls=$WAZI_SMOKE_CALLS" "rotations_start=$ROTS_START" "rotations_end=$ROTS_END" "elapsed_s=$ELAPSED" "stopped=$([ -n "$STOPPED_REASON" ] && echo yes || echo no)"
+EVENTS_BEGINS="$(grep -c '"event":"run.begin"' "$RIFT_EVENTS_FILE" 2>/dev/null || true)"
+EVENTS_SUMMARIES="$(grep -c '"event":"run.summary"' "$RIFT_EVENTS_FILE" 2>/dev/null || true)"
+EVENTS_COMPLETE=no
+[ "${EVENTS_BEGINS:-0}" -ge 1 ] && [ "${EVENTS_SUMMARIES:-0}" -ge 1 ] && EVENTS_COMPLETE=yes
 {
   echo "=== Wazi quota smoke summary ==="
   echo "calls_ok: ${OK}/${WAZI_SMOKE_CALLS}"
   echo "calls_healed_after_rotation: ${HEALED}"
   echo "calls_failed: ${FAILED}"
+  echo "calls_answered: $((OK+HEALED))/${WAZI_SMOKE_CALLS}"
   echo "app_rotations_during_run: ${ROTS_START} -> ${ROTS_END}"
   echo "exit_ips_seen: $(egress_exits)"
   echo "elapsed_s: ${ELAPSED}"
   echo "events_file: $RIFT_EVENTS_FILE"
+  echo "events_complete: ${EVENTS_COMPLETE} (${EVENTS_BEGINS:-0} run.begin, ${EVENTS_SUMMARIES:-0} run.summary)"
   if [ -n "$STOPPED_REASON" ]; then
     echo "stopped_early: yes — $STOPPED_REASON; $((seq-1)) of ${WAZI_SMOKE_CALLS} calls attempted"
   else
     echo "stopped_early: no"
   fi
-  if [ "$FAILED" -eq 0 ]; then
+  if [ "$FAILED" -eq 0 ] && [ "$EVENTS_COMPLETE" = yes ]; then
     echo "VERDICT: PASS — every call answered; quota never stopped the workload."
+  elif [ "$FAILED" -eq 0 ]; then
+    echo "VERDICT: FAIL — every call answered, but the event log at $RIFT_EVENTS_FILE is incomplete, so the run cannot be read back."
   else
     echo "VERDICT: FAIL — ${FAILED} call(s) failed even after app self-healing."
   fi
-  rift_emit run.summary "ok=$OK" "healed=$HEALED" "failed=$FAILED" "attempted=$((seq-1))" "calls=$WAZI_SMOKE_CALLS" "rotations_start=$ROTS_START" "rotations_end=$ROTS_END" "elapsed_s=$ELAPSED" "stopped=$([ -n "$STOPPED_REASON" ] && echo yes || echo no)"
 } | tee "$BASE_DIR/summary.txt"
 
-[ "$FAILED" -eq 0 ]
+[ "$FAILED" -eq 0 ] && [ "$EVENTS_COMPLETE" = yes ]

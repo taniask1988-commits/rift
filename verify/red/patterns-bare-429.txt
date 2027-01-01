@@ -1,12 +1,17 @@
-# red run for patterns-bare-429, seeded by scripts/seed_red.py from f6f86f8
+# red run for patterns-bare-429, seeded by scripts/seed_red.py from 1c6d2ef
 # defect: a bare 429 counts as the wall
 # file: .github/scripts/rift_patterns.sh
 # command (in a git-archive copy): bash verify/test_patterns.sh
 # exit: 1
-FAIL patterns-bare-429 (exit 1): FAIL bare 429: got 'wall', want 'other' for: HTTP 429 Too Many Requests
+FAIL patterns-bare-429 (exit 1): FAIL engine event line: input 4291 beside flash-free: got 'wall', want 'other' for: {"timestamp":1769986429312,"tokens":{"input":4291},"modelID":"deepseek-v4.1-flash-free"}
 === pattern table: free-tier wall, content filter first, bare 429 rejected ===
+  FAIL engine event line: input 4291 beside flash-free: got 'wall', want 'other' for: {"timestamp":1769986429312,"tokens":{"input":4291},"modelID":"deepseek-v4.1-flash-free"}
+  FAIL 14290 free requests remaining: got 'wall', want 'other' for: 14290 free requests remaining
+  FAIL 4291 tokens used on the free tier: got 'wall', want 'other' for: 4291 tokens used on the free tier
+  FAIL x429 beside free: got 'wall', want 'other' for: x429 free
+  FAIL 429 beside flash-free only: got 'wall', want 'other' for: HTTP 429 for deepseek-v4.1-flash-free
   FAIL bare 429: got 'wall', want 'other' for: HTTP 429 Too Many Requests
   FAIL bare 429, digits only: got 'wall', want 'other' for: 429
   FAIL rate limit without quota wording: got 'wall', want 'other' for: rate limit exceeded, retry after 30s
   FAIL factory library classifies bare: got '0', want '1'
-=== 30 cases hold, 4 failed ===
+=== 33 cases hold, 9 failed ===

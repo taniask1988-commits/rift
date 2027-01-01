@@ -9,6 +9,9 @@ heal duration in a report is read from the events rather than derived:
   - every event carries exactly the fields docs/events.md lists, with the
     listed type (int, num or str);
   - no value looks like a credential (a URL with a password, a token);
+  - a file with no line is refused; a run in the log begins with run.begin,
+    ends with one run.summary, and that summary's attempted, healed and failed
+    agree with the call events beside it
   - each heal that begins ends exactly once, `probes` on the ending event
     equals the number of heal probes between its bounds, `heal.verified` is
     written only when the last of those probes answered, and `seconds` agrees
@@ -195,12 +198,39 @@ def heals(events: list[dict]) -> tuple[list[dict], list[str]]:
 
 
 def summaries(events: list[dict]) -> list[str]:
+    """A smoke run in the log must be whole: it begins, it ends once, and its
+    summary agrees with the call events beside it (review round 1, F6)."""
     problems = []
-    for ev in events:
-        if ev.get("event") == "run.summary":
-            total = ev.get("ok", 0) + ev.get("healed", 0) + ev.get("failed", 0)
-            if total != ev.get("attempted"):
-                problems.append(f"run.summary adds up to {total} but attempted {ev.get('attempted')}")
+    run_events = [ev for ev in events if str(ev.get("event", "")).startswith("run.")]
+    if not run_events:
+        return problems
+    if run_events[0].get("event") != "run.begin":
+        problems.append("a run's first event is not run.begin")
+    begins = sum(1 for ev in run_events if ev.get("event") == "run.begin")
+    ends = [ev for ev in run_events if ev.get("event") == "run.summary"]
+    if begins != 1:
+        problems.append(f"{begins} run.begin events in one log")
+    if len(ends) != 1 or run_events[-1].get("event") != "run.summary":
+        problems.append(f"{len(ends)} run.summary events, and the run's last event is {run_events[-1].get('event')}")
+    if len(ends) != 1:
+        return problems
+    summary = ends[0]
+    total = summary.get("ok", 0) + summary.get("healed", 0) + summary.get("failed", 0)
+    if total != summary.get("attempted"):
+        problems.append(f"run.summary adds up to {total} but attempted {summary.get('attempted')}")
+    calls = [ev for ev in events if ev.get("event") == "call"]
+    attempted = {ev.get("seq") for ev in calls if ev.get("attempt") == 1}
+    if len(attempted) != summary.get("attempted"):
+        problems.append(f"run.summary says attempted={summary.get('attempted')} but {len(attempted)} call(s) have a first attempt in the log")
+    failed = sum(1 for ev in events if ev.get("event") == "call.failed")
+    if failed != summary.get("failed"):
+        problems.append(f"run.summary says failed={summary.get('failed')} but {failed} call.failed event(s) are logged")
+    last_verdict = {}
+    for ev in calls:
+        last_verdict[ev.get("seq")] = ev.get("verdict")
+    healed = sum(1 for ev in events if ev.get("event") == "wall.hit" and last_verdict.get(ev.get("seq")) == "ok")
+    if healed != summary.get("healed"):
+        problems.append(f"run.summary says healed={summary.get('healed')} but {healed} walled call(s) answered afterwards in the log")
     return problems
 
 
@@ -219,6 +249,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"no events file at {args.events}")
         return 2
     problems, found = recount(args.events)
+    events, _ = load(args.events)
+    if not events:
+        problems.append("no events in the file: a run or a heal writes at least one line")
     if args.json:
         print(json.dumps({"events": str(args.events), "heals": found, "problems": problems}, indent=2))
     else:

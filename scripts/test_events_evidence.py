@@ -50,7 +50,8 @@ def good_file() -> list[dict]:
         ev(37_000, "probe", phase="heal", verdict="other", rc=1, seconds=3.8, out_bytes=0),
         ev(42_000, "probe", phase="heal", verdict="ok", rc=0, seconds=3.7),
         ev(42_100, "heal.verified", probes=2, seconds=36.1, rotations=1, transport="fake", exit_ip="203.0.113.1"),
-        ev(43_000, "call", seq=1, attempt=2, verdict="ok", rc=0, seconds=2.5, rotations=1),
+        ev(43_000, "call", seq=1, attempt=1, verdict="ok", rc=0, seconds=2.5, rotations=1),
+    ] + [ev(43_100 + 10 * n, "call", seq=2 + n, attempt=1, verdict="ok", rc=0, seconds=1.0, rotations=1) for n in range(24)] + [
         ev(50_000, "run.summary", ok=24, healed=1, failed=0, attempted=25, calls=25,
            rotations_start=0, rotations_end=1, elapsed_s=45, stopped="no"),
     ]
@@ -145,25 +146,25 @@ class PlantedCase(unittest.TestCase):
 
     def test_verified_without_an_answering_probe_is_refused(self):
         def m(evts):
-            evts[-4]["verdict"] = "other"   # the last heal probe did not answer
+            [e for e in evts if e["event"] == "probe" and e["phase"] == "heal"][-1]["verdict"] = "other"   # the last heal probe did not answer
         problems = self.planted(m)
         self.assertTrue(any("heal.verified without" in p for p in problems), problems)
 
     def test_probe_count_that_disagrees_is_refused(self):
         def m(evts):
-            evts[-3]["probes"] = 1           # says one, logged two
+            next(e for e in evts if e["event"] == "heal.verified")["probes"] = 1   # says one, logged two
         problems = self.planted(m)
         self.assertTrue(any("says probes=1 but 2" in p for p in problems), problems)
 
     def test_seconds_that_disagree_with_timestamps_are_refused(self):
         def m(evts):
-            evts[-3]["seconds"] = 99.0
+            next(e for e in evts if e["event"] == "heal.verified")["seconds"] = 99.0
         problems = self.planted(m)
         self.assertTrue(any("timestamps give" in p for p in problems), problems)
 
     def test_unfinished_heal_is_refused(self):
         def m(evts):
-            evts.pop(-3)                    # the heal.verified line
+            evts.remove(next(e for e in evts if e["event"] == "heal.verified"))   # the heal.verified line
         problems = self.planted(m)
         self.assertTrue(any("never ended" in p for p in problems), problems)
 
@@ -175,7 +176,7 @@ class PlantedCase(unittest.TestCase):
 
     def test_failed_after_an_answering_probe_is_refused(self):
         def m(evts):
-            evts[-3]["event"] = "heal.failed"; evts[-3]["verdict"] = 3
+            end = next(e for e in evts if e["event"] == "heal.verified"); end["event"] = "heal.failed"; end["verdict"] = 3
         problems = self.planted(m)
         self.assertTrue(any("heal.failed although" in p for p in problems), problems)
 
@@ -207,6 +208,33 @@ class PlantedCase(unittest.TestCase):
             evts.remove(next(e for e in evts if e["event"] == "heal.exhausted"))   # given up silently
         problems = self.planted(m)
         self.assertTrue(any("heal.exhausted event(s) for" in p for p in problems), problems)
+
+    def test_a_run_without_its_begin_is_refused(self):
+        def m(evts):
+            evts[:] = [e for e in evts if e["event"] != "run.begin"]   # the first line never landed
+        problems = self.planted(m)
+        self.assertTrue(any("first event is not run.begin" in p for p in problems), problems)
+
+    def test_a_summary_that_ignores_a_failed_call_is_refused(self):
+        def m(evts):
+            evts[-1]["failed"] = 0
+            evts.insert(-1, ev(49_000, "call.failed", seq=3, verdict=3, consecutive_fails=1))
+        problems = self.planted(m)
+        self.assertTrue(any("but 1 call.failed event(s)" in p for p in problems), problems)
+
+    def test_a_summary_that_claims_a_heal_the_calls_do_not_show_is_refused(self):
+        def m(evts):
+            evts[-1]["healed"] = 2; evts[-1]["ok"] = 23
+            evts.insert(-1, ev(49_000, "wall.hit", seq=99, rotations=1, transport="t", exit_ip="i"))   # no call 99 ever answers
+        problems = self.planted(m)
+        self.assertTrue(any("but 1 walled call(s) answered afterwards" in p for p in problems), problems)
+
+    def test_attempted_that_disagrees_with_the_calls_is_refused(self):
+        def m(evts):
+            evts[-1]["attempted"] = 24
+            evts[-1]["ok"] = 23
+        problems = self.planted(m)
+        self.assertTrue(any("but 25 call(s) have a first attempt" in p for p in problems), problems)
 
     def test_unknown_event_is_refused(self):
         def m(evts):
@@ -259,11 +287,19 @@ class HonestLimit(unittest.TestCase):
                                   capture_output=True, text=True, timeout=60)
         self.assertEqual(proc.returncode, 2)
 
+    def test_cli_refuses_an_empty_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            empty = Path(tmp) / "events.jsonl"
+            empty.write_text("")
+            proc = subprocess.run([sys.executable, "-I", str(TOOL), str(empty)], capture_output=True, text=True, timeout=60)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("no events in the file", proc.stdout)
+
     def test_cli_exit_codes(self):
         with tempfile.TemporaryDirectory() as tmp:
             good = write(Path(tmp), good_file())
             self.assertEqual(subprocess.run([sys.executable, "-I", str(TOOL), str(good)], capture_output=True).returncode, 0)
-            bad = good_file(); bad[-4]["verdict"] = "other"
+            bad = good_file(); [e for e in bad if e["event"] == "probe" and e["phase"] == "heal"][-1]["verdict"] = "other"
             bad_path = write(Path(tmp) / "x", bad) if (Path(tmp) / "x").mkdir() is None else None
             self.assertEqual(subprocess.run([sys.executable, "-I", str(TOOL), str(bad_path)], capture_output=True).returncode, 1)
 
