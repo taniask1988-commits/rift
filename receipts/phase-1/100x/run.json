@@ -1,5 +1,12 @@
 {
   "title": "RIFT phase 1: quota-engine harness and observability",
   "runCmd": "bash .github/scripts/start_wazi_app.sh && WAZI_SMOKE_CALLS=150 bash .github/scripts/wazi_quota_smoke.sh && bash .github/scripts/rift_doctor.sh",
-  "matrixSkipped": "No screen in phase 1: the work is shell scripts, a JSON event log and a doctor command; the hero is a picture of the doctor's real output."
+  "matrixSkipped": "No screen in phase 1: the work is shell scripts, a JSON event log and a doctor command; the hero is a picture of the doctor's real output.",
+  "mustNotBreak": [
+    {
+      "kind": "properties",
+      "status": "pass",
+      "summary": "71 heal, 36 harness, 34 pattern and 14 doctor expectations, 24 validator tests and the 27,864-state model pass; 29 of 29 seeded defects turn a check red"
+    }
+  ]
 }

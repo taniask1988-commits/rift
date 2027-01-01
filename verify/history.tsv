@@ -90,3 +90,12 @@ ts	id	event	commit	hash	note	result
 2027-01-01T07:35:51Z	heal-t0-before-begin-stamp	add	d7257c0	e9a3dbfbdb087f34	heal.seconds equals the time between the heal's begin line and its ending line within 0.5 s, on a machine whose field reads are slow at the start.	unchecked
 2027-01-01T07:35:51Z	rotation-by-count	add	d7257c0	e9a3dbfbdb087f34	A rotation counts as observed when the ledger records a rotation time newer than when the wait began, even if the rolling rotations[] window shrank in the meantime.	unchecked
 2027-01-01T07:35:51Z	events-stamp-after-reads	add	d7257c0	5922ce780736276b	A duration line's seconds equals the time from its start to its own timestamp within 0.5 s, on a machine whose field reads are slow when the line is written (rift_emit_since reads the egress fields before it stamps).	unchecked
+2027-01-01T07:36:12Z	heal-gives-up	run	1a29347	e9a3dbfbdb087f34	exit 0, 152.2 s	holds
+2027-01-01T07:38:44Z	heal-false-success	run	1a29347	e9a3dbfbdb087f34	exit 0, 156.9 s	holds
+2027-01-01T07:41:21Z	heal-one-exit	run	1a29347	e9a3dbfbdb087f34	exit 0, 152.7 s	holds
+2027-01-01T07:43:54Z	heal-reexit-without-rotation	run	1a29347	e9a3dbfbdb087f34	exit 0, 157.9 s	holds
+2027-01-01T07:46:32Z	heal-no-gateway-wait	run	1a29347	e9a3dbfbdb087f34	exit 0, 156.9 s	holds
+2027-01-01T07:49:09Z	heal-t0-before-begin-stamp	run	1a29347	e9a3dbfbdb087f34	exit 0, 153 s	holds
+2027-01-01T07:51:43Z	rotation-by-count	run	1a29347	e9a3dbfbdb087f34	exit 0, 152.3 s	holds
+2027-01-01T07:54:15Z	events-stamp-after-reads	run	1a29347	5922ce780736276b	exit 0, 157.3 s	holds
+2027-01-01T07:57:27Z	waived-scripts-test-events-evidence-py	waive	1a29347		Test file: the 24 tests of scripts/events_evidence.py (control, planted, honest limit, live file); it is the check of the validator's rules, not code with a rule of its own.	waived
