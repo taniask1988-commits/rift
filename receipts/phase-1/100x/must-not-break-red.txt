@@ -1,7 +1,8 @@
-# the same checks with one planted defect at a time (scripts/seed_red.py); 39 defects, each red on the tree it covers
+# the same checks with one planted defect at a time (scripts/seed_red.py); 43 defects, each red on the tree it covers
 FAIL agent-task-inline-regex (exit 1): the check exited non-zero; see its output below
 FAIL doctor-blind-staged-copy (exit 1): FAIL exit: got '0', want '1'
 FAIL doctor-inline-regex (exit 1): the check exited non-zero; see its output below
+FAIL doctor-only-unnormalised (exit 1): FAIL exit: got '2', want '0'
 FAIL events-exits-mismatch (exit 1): FAIL: test_exits_that_disagree_with_the_bounces_are_refused (__main__.PlantedCase.test_exits_that_disagree_with_t
 FAIL events-false-verified (exit 1): FAIL: test_cli_exit_codes (__main__.HonestLimit.test_cli_exit_codes)
 FAIL events-run-without-begin (exit 1): FAIL: test_a_run_without_its_begin_is_refused (__main__.PlantedCase.test_a_run_without_its_begin_is_refused)
@@ -22,11 +23,13 @@ FAIL harness-no-archive (exit 1): FAIL events validate: got 'no', want 'yes'
 FAIL harness-no-lock (exit 1): FAIL exit: got '0', want '3'
 FAIL harness-no-stop-rule (exit 1): FAIL calls_failed: got '5', want '3'
 FAIL harness-no-transient-retry (exit 1): FAIL exit: got '1', want '0'
+FAIL harness-one-heal-per-call (exit 1): FAIL exit: got '1', want '0'
 FAIL heal-false-success (exit 1): FAIL probes made (ours): got '1', want '2'
 FAIL heal-gives-up (exit 1): FAIL exit (ours): got '1', want '0'
+FAIL heal-no-failed-on-bounce (exit 1): FAIL event heal.failed reason: got '', want 'bounce'
 FAIL heal-no-gateway-wait (exit 1): FAIL gateway check precedes the first heal probe: got 'no', want 'yes'
 FAIL heal-one-exit (exit 1): FAIL exit (ours): got '1', want '0'
-FAIL heal-reexit-without-rotation (exit 1): FAIL probes made (one per exit): got '1', want '2'
+FAIL heal-reexit-without-rotation (exit 1): FAIL two rotations observed: got '1', want '2'
 FAIL heal-t0-before-begin-stamp (exit 1): FAIL events validate: got 'no', want 'yes'
 FAIL model-bounded (exit 1): FAIL gave up with a probe budget left on the last exit: 6936 run(s); first on answers=[] rotations=[True]
 FAIL model-gives-up-only-when-it-must (exit 1): FAIL gave up on a walled exit although a rotation was observed and exits remain: 99498 run(s); first o
@@ -38,15 +41,20 @@ FAIL patterns-bare-429 (exit 1): FAIL engine event line: input 4291 beside flash
 FAIL patterns-order (exit 1): FAIL filtered wins over wall: got 'wall', want 'filtered' for: content filter: free usage limit reached
 FAIL probe-inline-regex (exit 1): the check exited non-zero; see its output below
 FAIL rotation-by-count (exit 1): FAIL rotation completed printed: got '0', want '1'
+FAIL start-no-failed-on-service (exit 1): FAIL event start.failed reason: got '', want 'service'
 
---- one of them in full: verify/red/model-ignores-rotation.txt ---
-# red run for model-gives-up-only-when-it-must, seeded by scripts/seed_red.py from 3a00c60
-# defect: the modelled heal gives up on a walled exit although a rotation was observed and exits remain
-# file: verify/heal_model.py
-# command (in a git-archive copy): python3 -I verify/heal_model.py
+--- one of them in full: verify/red/heal-one-exit.txt ---
+# red run for heal-one-exit, seeded by scripts/seed_red.py from b934289
+# defect: the heal gives up after one walled exit (the behaviour that lost call 40 on GitHub)
+# file: .github/scripts/start_wazi_app.sh
+# command (in a git-archive copy): UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh
 # exit: 1
-FAIL model-gives-up-only-when-it-must (exit 1): FAIL gave up on a walled exit although a rotation was observed and exits remain: 99498 run(s); first on answers=['wall'] rotations=[True]
-model runs visited: 413336 (every answer sequence up to 9 probes, every rotation pattern up to 3 exits)
-FAIL gave up on a walled exit although a rotation was observed and exits remain: 99498 run(s); first on answers=['wall'] rotations=[True]
-FAIL scenario S9 first exit at the wall, second answers: model exit 1, the script's 0
-FAIL: 2 propert(ies) violated
+FAIL heal-one-exit (exit 1): FAIL exit (ours): got '1', want '0'
+upstream reference: the template with its app process pattern suffixed -fake (no other change)
+=== heal scenarios: ours (phase 1) vs upstream template c909c57e, same fake machine ===
+S1 first probe answers
+S2 first probe fails empty, second answers (finding F1)
+S3 two probes fail, third answers
+S4 probe budget exhausted (3 tries, engine answers on the 4th)
+S5 wall with no rotation observed (no next exit; upstream's text plus the burned-exit count)
+S6 rotation timeout, then a probe that needs a retry

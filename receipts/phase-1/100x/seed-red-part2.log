@@ -1,0 +1,7 @@
+anchor fixed
+remaining: heal-no-gateway-wait patterns-order patterns-bare-429 patterns-429-unbounded doctor-inline-regex agent-task-inline-regex factory-inline-regex probe-inline-regex harness-no-stop-rule harness-no-lock harness-one-heal-per-call harness-events-incomplete events-run-without-begin events-summary-calls-mismatch harness-no-archive harness-no-transient-retry doctor-only-unnormalised heal-no-failed-on-bounce start-no-failed-on-service doctor-blind-staged-copy events-wall-no-rotation events-exits-mismatch events-silent-exhausted events-false-verified
+SURVIVED  doctor-only-unnormalised: the check stayed green with 'the doctor validates a check name in one spelling and d
+1 check(s) survived their defect: doctor-only-unnormalised
+42
+
+[exited with code 0]

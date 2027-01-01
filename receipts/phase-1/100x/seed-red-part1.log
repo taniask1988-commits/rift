@@ -1,0 +1,28 @@
+control: `UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh` passes on the clean copy (=== 78 expectations hold, 0 failed ===)
+control: `bash verify/test_doctor.sh` passes on the clean copy (=== 30 expectations hold, 0 failed ===)
+control: `bash verify/test_patterns.sh` passes on the clean copy (=== 42 cases hold, 0 failed ===)
+control: `bash verify/test_smoke_harness.sh` passes on the clean copy (=== 52 expectations hold, 0 failed ===)
+control: `python3 -I scripts/test_events_evidence.py` passes on the clean copy (live: 2 heal(s), problems=[])
+control: `python3 -I verify/heal_model.py` passes on the clean copy (PASS: every property holds on every model run)
+control: `python3 -I verify/properties_evidence.py` passes on the clean copy (PASS: every property holds on the model)
+red       evidence-state: exit 1 — FAIL (96):
+red       evidence-transition: exit 1 — FAIL (12):
+red       evidence-precondition: exit 1 — FAIL (1):
+red       evidence-precondition-cap: exit 1 — FAIL (1):
+red       evidence-postcondition: exit 1 — FAIL (228):
+red       evidence-invariant: exit 1 — FAIL (13068):
+red       evidence-liveness: exit 1 — FAIL (11124):
+red       model-bounded: exit 1 — FAIL gave up with a probe budget left on the last exit: 6936 run(s); first on answers=[] rotations=[True]
+red       model-next-exit-needs-rotation: exit 1 — FAIL an exit was given up although no rotation was observed for it: 154218 run(s); first on answers=['wall'] r
+red       model-gives-up-only-when-it-must: exit 1 — FAIL gave up on a walled exit although a rotation was observed and exits remain: 99498 run(s); first on answer
+red       model-verified-only-by-ok: exit 1 — FAIL verified without an answering last probe: 198996 run(s); first on answers=['wall'] rotations=[True]
+red       model-no-reprobe-on-walled-exit: exit 1 — FAIL a probe on a walled exit is followed by another probe: 187140 run(s); first on answers=['wall'] rotations
+red       heal-gives-up: exit 1 — FAIL exit (ours): got '1', want '0'
+red       heal-false-success: exit 1 — FAIL probes made (ours): got '1', want '2'
+red       heal-one-exit: exit 1 — FAIL exit (ours): got '1', want '0'
+red       heal-reexit-without-rotation: exit 1 — FAIL two rotations observed: got '1', want '2'
+red       rotation-by-count: exit 1 — FAIL rotation completed printed: got '0', want '1'
+red       heal-t0-before-begin-stamp: exit 1 — FAIL events validate: got 'no', want 'yes'
+red       events-stamp-after-reads: exit 1 — FAIL events validate: got 'no', want 'yes'
+heal-no-gateway-wait: cannot seed, anchor found 0 times in .github/scripts/start_wazi_app.sh
+exit=2

@@ -12,8 +12,10 @@ S10 exit budget exhausted (2 exits, all at the wall)
 S11 slow machine: seconds agree with the line's own timestamp
 S12 slow at the end: seconds agree with the line's own timestamp
 S13 the rolling rotation count shrinks while the heal waits
+S14 the bounce fails: the heal ends with heal.failed, reason bounce
+S14b the service never answers: the start ends with start.failed, reason service
 S8 events carry no credential
-=== 71 expectations hold, 0 failed ===
+=== 78 expectations hold, 0 failed ===
 === smoke harness guards: the real smoke script on the fake machine ===
 H1 control: five calls answer
 H2 wall, heal, same call answers
@@ -22,7 +24,9 @@ H4 stop rule: three failures in a row stop the run (finding F6)
 H5 lock: a live run holds the app, from another folder
 H6 archive: an older run's evidence is moved aside first (finding F5)
 H7 events blocked: the run cannot write its event log, so it is not PASS
-=== 42 expectations hold, 0 failed ===
+H8 a second heal for the same call (GitHub run 53129260847)
+H9 the heal budget: a call is failed after two heals, then the stop rule ends the run
+=== 52 expectations hold, 0 failed ===
 === pattern table: free-tier wall, content filter first, bare 429 rejected ===
 === 42 cases hold, 0 failed ===
 === rift doctor: control, planted faults, repair (throwaway layout) ===
@@ -33,7 +37,8 @@ repair: --repair on a layout that also lacks the shims (not repairable)
 probe: a wall text only the table knows (FreeUsageLimitError)
 planted: unpatched CLI
 planted: wrong engine version
-=== 23 expectations hold, 0 failed ===
+--only with mixed spellings runs every check it names
+=== 30 expectations hold, 0 failed ===
 test_a_second_exit_passes_and_is_read_back (__main__.Control.test_a_second_exit_passes_and_is_read_back)
 Finding F7: the first exit is walled, the heal rotates again and verifies. ... ok
 test_empty_file_passes_with_no_heals (__main__.Control.test_empty_file_passes_with_no_heals) ... ok
@@ -66,7 +71,7 @@ test_wall_probe_followed_by_a_probe_without_a_rotation_is_refused (__main__.Plan
 test_live_events_file_when_present (__main__.RealEvents.test_live_events_file_when_present) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.153s
+Ran 29 tests in 0.315s
 
 OK
 

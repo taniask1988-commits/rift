@@ -12,6 +12,12 @@
       "kind": "properties",
       "status": "pass",
       "summary": "71 heal, 42 harness, 42 pattern and 23 doctor expectations, 29 validator tests, the heal model on 413,336 runs and the verifier model on 27,864 states pass; 39 of 39 seeded defects turn a check red"
+    },
+    {
+      "kind": "properties",
+      "status": "pass",
+      "summary": "78 heal, 52 harness, 42 pattern and 30 doctor expectations, 29 validator tests, the heal model on 413,336 runs and the verifier model on 27,864 states pass; 43 of 43 seeded defects turn a check red"
     }
-  ]
+  ],
+  "verdictWhy": "The shipped code passed the 150-call gate on GitHub (run 53132322456, 150 of 150, 3 heals) and every check holds with 43 reds; the sandbox gate on the shipped code waits for a fresh exit pool (ask 7), and the cold-start receipt from a runner waits for the phase-1 tag (ask 10). The owner decides: waive ask 7, or re-run it in a recycled sandbox before the merge."
 }
