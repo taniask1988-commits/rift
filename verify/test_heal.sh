@@ -73,7 +73,7 @@ JSON
       FAKE_EGRESS_JSON="$T/home/.config/ai.wazicode.desktop/egress/egress.json" \
       FAKE_ROTATE_TRIGGER="$T/rotate-now" \
       WAZI_ROTATION_WAIT_S="${WAZI_ROTATION_WAIT_S:-4}" WAZI_HEAL_PROBE_SETTLE_S="${WAZI_HEAL_PROBE_SETTLE_S:-0}" \
-      WAZI_GATEWAY_WAIT_S="${WAZI_GATEWAY_WAIT_S:-0}" WAZI_SERVICE_WAIT_S=20 WAZI_HEAL_PROBE_TRIES="${WAZI_HEAL_PROBE_TRIES:-3}" \
+      WAZI_GATEWAY_WAIT_S="${WAZI_GATEWAY_WAIT_S:-0}" WAZI_SERVICE_WAIT_S=20 ${WAZI_HEAL_PROBE_TRIES:+WAZI_HEAL_PROBE_TRIES="$WAZI_HEAL_PROBE_TRIES"} \
       WAZI_APP_PATTERN='ai\.wazicode-fake' \
       bash "$script" "${HEAL_ARGS:-heal}" > "$T/stdout" 2> "$T/stderr"
   local rc=$?
@@ -129,6 +129,16 @@ expect "probes made (ours)" "$(probes)" "2"
 expect "event heal.verified probes" "$(event_field "$T/ours.jsonl" heal.verified probes)" "2"
 expect "retry line printed once" "$(grep -c 'retrying in' "$T/stdout")" "1"
 expect "heal verified printed" "$(grep -c 'heal verified' "$T/stdout")" "1"
+# The gateway wait must happen after the bounce and before the first heal probe.
+expect "gateway check precedes the first heal probe" "$(python3 - "$T/ours.jsonl" <<'PY'
+import json, sys
+events = [json.loads(l) for l in open(sys.argv[1])]
+bounce = next(i for i, e in enumerate(events) if e["event"] == "bounce.begin")
+gateway = next((i for i, e in enumerate(events) if e["event"].startswith("gateway.") and i > bounce), None)
+probe = next((i for i, e in enumerate(events) if e["event"] == "probe" and e.get("phase") == "heal"), None)
+print("yes" if gateway is not None and probe is not None and bounce < gateway < probe else "no")
+PY
+)" "yes"
 
 # S3: two cold probes, then an answer.
 run_env "$OURS" "$T/ours.jsonl" other other ok; ours_rc=$?

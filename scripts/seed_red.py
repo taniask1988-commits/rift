@@ -15,6 +15,7 @@ Usage:  python3 -I scripts/seed_red.py [id ...]
 from __future__ import annotations
 
 import io
+import re
 import subprocess
 import sys
 import tarfile
@@ -155,7 +156,7 @@ def main(argv: list[str]) -> int:
                 print(f"SURVIVED  {d['id']}: the check stayed green with '{d['what']}'")
                 survived.append(d["id"])
                 continue
-            if "Traceback" in out and "seed" not in out:
+            if "Traceback" in out and not re.search(r"^(FAIL|ERROR):", out, re.M):
                 print(f"INVALID   {d['id']}: the check crashed instead of reporting a violation")
                 print(out[-800:])
                 return 4
