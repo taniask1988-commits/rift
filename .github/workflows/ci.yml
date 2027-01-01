@@ -8,6 +8,13 @@ name: CI
 #   3. the CLI patcher unit tests pass (3 tests, synthetic binary)
 #   4. the smoke-evidence verifier tests pass (control, planted, hostile, stale)
 #   5. the verifier refuses a planted false PASS, for the right reason (exit 1)
+#   6. the events validator's tests pass (phase 1)
+#   7. the pattern table classifies the real wall text and every consumer uses it
+#   8. rift doctor passes a clean layout and names each planted fault
+#   9. the smoke harness guards hold on the fake machine (lock, archive, retry, stop rule)
+#  10. the heal scenarios hold against the unmodified upstream template, fetched
+#      at its pinned commit for the comparison (nothing from it is executed
+#      except that one script, on a fake app)
 #
 # Actions are pinned to commit SHAs (the tag each SHA was resolved from is in
 # the comment), so a moved tag cannot change what this workflow runs.
@@ -27,7 +34,7 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
@@ -91,3 +98,21 @@ jobs:
             echo "::error::verifier did not refuse the planted false PASS with exit 1 (got $rc)"; exit 1
           fi
           echo "planted case: verifier refused with exit 1 as required"
+
+      - name: Events validator tests
+        run: python3 -I scripts/test_events_evidence.py
+
+      - name: Pattern table
+        run: bash verify/test_patterns.sh
+
+      - name: rift doctor on a clean layout and on planted faults
+        run: bash verify/test_doctor.sh
+
+      - name: Smoke harness guards (fake machine)
+        run: bash verify/test_smoke_harness.sh
+
+      - name: Heal scenarios against the upstream template at its pinned commit
+        run: |
+          git clone --quiet https://github.com/ranigain2-web/wazi-code-actions-template.git "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" checkout --quiet c909c57e8618ce2c5bdfd72fc54986c44d0bc195
+          UPSTREAM_START_SCRIPT="$RUNNER_TEMP/upstream/.github/scripts/start_wazi_app.sh" bash verify/test_heal.sh
