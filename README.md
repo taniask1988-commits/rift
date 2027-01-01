@@ -15,9 +15,11 @@ engine and the egress, and orchestrates around it.
 > [docs/runtime-provenance.md](docs/runtime-provenance.md), and proves the result from raw
 > evidence, recounted independently:
 >
-> - **GitHub runner, 150 calls: 150 of 150 answered, 0 failed, 3 heals** (run `53096405162`,
->   38–55 s per heal). **Linux sandbox, 150 calls: 150 of 150 answered, 0 failed** (4 heals in
->   the first run; see `receipts/phase-1/sandbox/`).
+> - **GitHub runner, 150 calls on the final code: 150 of 150 answered, 0 failed, 4 heals**
+>   (run `53102642410`; 58–318 s per heal on that runner, two of them verified on the second
+>   probe). **Linux sandbox, 150 calls: 150 of 150 answered, 0 failed** earlier in the phase
+>   (4 heals); the final code's sandbox runs met an exit pool the app held as burned and
+>   stopped by the stop rule (`receipts/phase-1/sandbox/`).
 > - **A heal no longer gives up early.** The template probed once after a bounce and failed the
 >   call if that probe did not answer (finding F1). The heal now probes up to three times, waits
 >   for the egress gateway to carry traffic first, and, when the exit it rotated to already
@@ -89,13 +91,16 @@ evidence as an artifact. Recount a downloaded artifact with `--archived` (its mt
 download times, not the run's).
 
 **If a run fails here.** On a long-lived machine whose IP and nearby WARP exits are already
-burned (a shared sandbox after a few dozen calls), the first calls hit the wall at once and
-every heal has to find a working exit. The app can take longer than the 240 s rotation wait
-to rotate (`WAZI_ROTATION_WAIT_S`); the heal then bounces anyway and probes, and it moves on
-to the next rotation when an exit is already at the wall. If the run still fails, it stops
-after three failures in a row (`WAZI_SMOKE_MAX_FAILS`) instead of grinding on. This is
-finding F4 of [docs/baseline.md](docs/baseline.md), softened but not removed: the rotation
-wait is still a fixed number.
+burned (a shared sandbox after a few hundred calls), the first calls hit the wall at once
+and the app can take many minutes to find an exit it does not already hold as burned; its
+own ledger decides, and the scripts only read it. The heal waits `WAZI_ROTATION_WAIT_S`
+(240 s) for that rotation, then bounces anyway and probes; when the probe answers with the
+wall the heal moves on to the next rotation, up to three exits. If the app has nothing
+fresh, the run stops after three failures in a row (`WAZI_SMOKE_MAX_FAILS`) and the heal's
+last line says how many exits the app holds as burned. On such a machine give the app more
+time, for example `WAZI_ROTATION_WAIT_S=600`, or run on a fresh IP. This is finding F4 of
+[docs/baseline.md](docs/baseline.md), softened but not removed: the rotation wait is still
+a fixed number.
 
 ## How the heal works
 

@@ -74,3 +74,19 @@ ts	id	event	commit	hash	note	result
 2027-01-01T05:48:32Z	events-wall-no-rotation	run	79d426f	c1e29ea968c4146f	exit 0, 0.2 s	holds
 2027-01-01T05:48:32Z	events-exits-mismatch	run	79d426f	c1e29ea968c4146f	exit 0, 0.2 s	holds
 2027-01-01T05:48:33Z	events-silent-exhausted	run	79d426f	c1e29ea968c4146f	exit 0, 0.2 s	holds
+2027-01-01T07:31:31Z	harness-no-stop-rule	add	d7257c0	702f64fbc0e1bb2c	A smoke run stops after WAZI_SMOKE_MAX_FAILS consecutive failed calls, writes run.stopped with the call that stopped it and stopped_early: yes, and exits non-zero.	unchecked
+2027-01-01T07:31:31Z	harness-no-lock	add	d7257c0	702f64fbc0e1bb2c	A second smoke run in a folder whose lock a live process holds exits 3, names the holder, and makes no call.	unchecked
+2027-01-01T07:31:31Z	harness-no-archive	add	d7257c0	702f64fbc0e1bb2c	Before a run writes into a folder that holds an earlier run's summary or call files, it moves those files to RIFT_ARCHIVE_ROOT, so no earlier evidence is read or overwritten as this run's.	unchecked
+2027-01-01T07:31:31Z	harness-no-transient-retry	add	d7257c0	702f64fbc0e1bb2c	A call that fails for a non-quota reason is retried once after WAZI_SMOKE_TRANSIENT_RETRY_S; an answered retry counts the call as answered, and a second failure is final.	unchecked
+2027-01-01T07:31:31Z	harness-no-stop-rule	run	d7257c0	702f64fbc0e1bb2c	exit 0, 15.3 s	holds
+2027-01-01T07:31:47Z	harness-no-lock	run	d7257c0	702f64fbc0e1bb2c	exit 0, 15.4 s	holds
+2027-01-01T07:32:02Z	harness-no-archive	run	d7257c0	702f64fbc0e1bb2c	exit 0, 15.6 s	holds
+2027-01-01T07:32:18Z	harness-no-transient-retry	run	d7257c0	702f64fbc0e1bb2c	exit 0, 15.2 s	holds
+2027-01-01T07:35:50Z	heal-gives-up	add	d7257c0	e9a3dbfbdb087f34	A heal whose engine fails its first probes without naming the wall keeps probing up to WAZI_HEAL_PROBE_TRIES (3) times and exits 0 as soon as one answers.	unchecked
+2027-01-01T07:35:50Z	heal-false-success	add	d7257c0	e9a3dbfbdb087f34	heal exits 0 only when a heal probe answered; with any other final verdict it exits 1 and writes heal.failed.	unchecked
+2027-01-01T07:35:50Z	heal-one-exit	add	d7257c0	e9a3dbfbdb087f34	A heal whose rotated-to exit answers with the wall does not end there: it records heal.exhausted, waits for the next rotation, bounces and probes again, up to WAZI_HEAL_MAX_EXITS (3) exits.	unchecked
+2027-01-01T07:35:50Z	heal-reexit-without-rotation	add	d7257c0	e9a3dbfbdb087f34	After a heal probe answers with the wall, no further heal probe runs until a new rotation is recorded.	unchecked
+2027-01-01T07:35:51Z	heal-no-gateway-wait	add	d7257c0	e9a3dbfbdb087f34	Before the first heal probe after a bounce, the lifecycle script has checked whether the loopback gateway carries traffic.	unchecked
+2027-01-01T07:35:51Z	heal-t0-before-begin-stamp	add	d7257c0	e9a3dbfbdb087f34	heal.seconds equals the time between the heal's begin line and its ending line within 0.5 s, on a machine whose field reads are slow at the start.	unchecked
+2027-01-01T07:35:51Z	rotation-by-count	add	d7257c0	e9a3dbfbdb087f34	A rotation counts as observed when the ledger records a rotation time newer than when the wait began, even if the rolling rotations[] window shrank in the meantime.	unchecked
+2027-01-01T07:35:51Z	events-stamp-after-reads	add	d7257c0	5922ce780736276b	A duration line's seconds equals the time from its start to its own timestamp within 0.5 s, on a machine whose field reads are slow when the line is written (rift_emit_since reads the egress fields before it stamps).	unchecked

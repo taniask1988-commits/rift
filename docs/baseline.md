@@ -193,6 +193,7 @@ real scripts against a scripted fake engine and fake app. Receipts live under
 | GitHub `53102642410` | `2b863b5` (final code) | 150 | 146 | 4 | **0** | 39, 41, 89, 137 | 0 → 8 | 1139 s | **PASS** | PASS: every call answered with its own marker |
 | sandbox `hammer/` | before the F7 fix | 150 | 146 | 4 | **0** | 43, 46, 85, 128 | 4 → 12 | 786 s | **PASS** | PASS |
 | sandbox `hammer-final/` | before the rotation-detection fix | 44 attempted (stopped) | 40 | 1 | **3** | 1, 42, 43, 44 | 12 → 3 | 1218 s | FAIL | stopped by the rule after three failures in a row |
+| sandbox `hammer-final-2/` | `d7257c0` (final code) | 48 attempted (stopped) | 45 | 0 | **3** | 46, 47 (call 48 failed without the wall) | 2 → 3 | about 21 min | FAIL | stopped by the rule after three failures in a row; the app held 16, then 18 exits as burned |
 
 A plain `workflow_dispatch` of the smoke workflow runs 25 calls, which never reaches the
 wall (about 38–47 calls per exit); run `53095199922` is such a run and is not a gate.
@@ -225,6 +226,8 @@ a new sandbox, or this one after the burned exits expire.
 | sandbox `hammer/` | 46, 85, 128 | 42.6, 48.9, 59.0 | | | verified, first probe |
 | sandbox `hammer-final/` | 1 | 328.4 | 240 s, **timed out although a rotation landed at 112 s** | | verified by the fallback bounce |
 | sandbox `hammer-final/` | 42, 43, 44 | 250.8, 250.8, 250.9 | 240 s each, no rotation (pool exhausted) | | failed |
+| sandbox `hammer-final-2/` | 46 | 334.2 | 240 s, no rotation | 50 s | failed: the direct exit answered with the wall (16 burned exits) |
+| sandbox `hammer-final-2/` | 47 | 506.3 | 70 s | 60 s, timed out | failed: three probes, two at the 120 s probe timeout, none answered (18 burned exits) |
 
 What the timings show:
 

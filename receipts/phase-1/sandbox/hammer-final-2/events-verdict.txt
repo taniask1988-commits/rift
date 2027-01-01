@@ -1,0 +1,4 @@
+heal: heal.failed in 334.2s, exits=1, probes=1 ['wall'], exit 47.57.242.119 (Direct)
+heal: heal.failed in 506.3s, exits=1, probes=3 ['other', 'other', 'other'], exit 2a09:bac5:3983:263c::3cf:3f (WARP built-in (WireGuard))
+EVENTS VERDICT: PASS (2 heal(s))
+events_evidence exit=0
