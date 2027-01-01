@@ -199,3 +199,5 @@ ts	id	event	commit	hash	note	result
 2027-01-01T13:24:45Z	start-no-failed-on-service	run	7abb750	7aff3a5c914c0a7a	exit 0, 221.8 s	holds
 2027-01-01T13:28:28Z	doctor-only-unnormalised	run	7abb750	6fb0eaf028e37a64	exit 0, 5.3 s	holds
 2027-01-01T13:28:33Z	harness-one-heal-per-call	run	7abb750	35839ea8fd6f8fa3	exit 0, 98.5 s	holds
+2027-01-01T15:25:09Z	heal-one-exit	run	98648b8	7aff3a5c914c0a7a	exit 0, 200.9 s	holds
+2027-01-01T15:28:30Z	heal-reexit-without-rotation	run	98648b8	7aff3a5c914c0a7a	exit 0, 200.8 s	holds
