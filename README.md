@@ -9,34 +9,56 @@ to a fresh, probe-verified exit IP and the workload continues, unattended. RIFT 
 rebuild that engine. It runs the real Wazi Code 3.0.0 app under Xvfb, lets it own the
 engine and the egress, and orchestrates around it.
 
-> **Status: phase 0 of 7 complete (tag `phase-0`) — baseline fork and smoke.** The runtime is the
-> upstream template, byte for byte. What is **proven**, each recounted from raw evidence:
-> a 25-call smoke passes on a fresh GitHub runner IP and in a shared-IP sandbox, and a heal
-> completed inside a 150-call GitHub run (the wall hit at call 48, the app rotated, the same
-> call answered, 44 more calls followed). What is **not yet proven**: a run that ends PASS
-> *and* contains a heal. Upstream's 150/150 hammer ended **148/150, FAIL** here (one of three
-> wall hits healed): the template's heal probes once after a bounce and gives up if that
-> probe fails (finding F1, seen on GitHub and in the sandbox). The exact tally and the other findings are in
-> [docs/baseline.md](docs/baseline.md); the fix is the first phase-1 change. Later phases
-> add the bridge daemon, relay server and mobile app; the plan is [BRIEF.md](BRIEF.md).
+> **Status: phase 1 of 7 complete (tag `phase-1`): quota-engine harness and observability.**
+> Phase 0 (tag `phase-0`) forked the upstream template unchanged and measured it. Phase 1
+> changes the template's scripts, each change listed in
+> [docs/runtime-provenance.md](docs/runtime-provenance.md), and proves the result from raw
+> evidence, recounted independently:
+>
+> - **GitHub runner, 150 calls: 150 of 150 answered, 0 failed, 3 heals** (run `53096405162`,
+>   38–55 s per heal). **Linux sandbox, 150 calls: 150 of 150 answered, 0 failed** (4 heals in
+>   the first run; see `receipts/phase-1/sandbox/`).
+> - **A heal no longer gives up early.** The template probed once after a bounce and failed the
+>   call if that probe did not answer (finding F1). The heal now probes up to three times, waits
+>   for the egress gateway to carry traffic first, and, when the exit it rotated to already
+>   answers with the wall (finding F7, seen on GitHub: WARP exits are shared), moves on to the
+>   next rotation, up to three exits.
+> - **Every lifecycle step is a JSON line** (`docs/events.md`), written beside the call files so
+>   the upstream workflow uploads it unchanged, and read back by a validator that recomputes
+>   each heal from its events and refuses inconsistencies.
+> - **One pattern table** decides what "the free-tier wall" looks like; a bare 429 is not the wall,
+>   and a content-filter refusal is classified before any quota check.
+> - **`rift doctor`** reports the install, the app, the service, the egress, the gateway and a live
+>   probe in one command, with an exit code a CI job can gate on and `--repair` for a stale staged
+>   copy.
+>
+> Each rule is checked on scripted fakes, and each check was made to fail on a planted defect
+> (28 of them, kept under `verify/red/`). The numbers are in
+> [docs/baseline.md](docs/baseline.md). Not proven yet: the cold-start bar's receipt on a release
+> tag, and any of the later phases (bridge daemon, relay server, mobile app; the plan is
+> [BRIEF.md](BRIEF.md)).
 
 ## What is here
 
 | Path | What it is |
 |---|---|
 | [`BRIEF.md`](BRIEF.md) | The complete, self-contained build brief: architecture, reuse inventory, phases, quality bars. |
-| `.github/scripts/` | The quota-engine runtime, verbatim from upstream: install, patch, start/bounce/heal, the attached engine call, the multi-turn runner, the quota smoke. |
-| `.github/workflows/wazi-*.yml` | `Wazi Quota Smoke` (the e2e proof) and `Wazi Agent Task` (autonomous multi-turn runs), verbatim from upstream. |
+| `.github/scripts/` | The quota-engine runtime from upstream (install, patch, start/bounce/heal, the attached engine call, the multi-turn runner, the quota smoke), with the phase-1 changes listed in the provenance log, plus RIFT's `rift_events.sh`, `rift_patterns.sh` and `rift_doctor.sh`. |
+| `.github/workflows/wazi-*.yml` | `Wazi Quota Smoke` (the e2e proof) and `Wazi Agent Task` (autonomous multi-turn runs), unchanged from upstream. |
+| `.github/workflows/rift-bars.yml` | RIFT's own gates on a GitHub runner: the cold-start bar against the bare `opencode` CLI, and `rift doctor`. Runs for every `phase-*` tag and on demand. |
 | `.github/workflows/ci.yml` | RIFT's own CI on every push: shell syntax, workflow YAML, patcher tests, verifier tests, the property check, and a planted false PASS the verifier must refuse. |
 | `scripts/smoke_evidence.py` | Independent recount of a smoke run from its raw evidence. Never trusts the script's own verdict. |
-| `scripts/test_smoke_evidence.py`, `scripts/seed_red.py` | Its tests, and the tool that plants one defect per property to prove the checks can fail. |
-| `verify/` | The property ledger, the exhaustive model check, and the kept red runs. |
+| `scripts/events_evidence.py` | Reads `events.jsonl` back: recomputes every heal from its own events and refuses a line that disagrees with them. |
+| `scripts/cold_start_bar.sh` | The cold-start bar: the attached engine against the bare `opencode` CLI on one machine, with its ceilings. |
+| `scripts/test_*.py`, `scripts/seed_red.py` | Tests for the two verifiers, and the tool that plants one defect per rule to prove each check can fail. |
+| `verify/` | The property ledger, the exhaustive model check, the scripted fake machine (`fake_*.sh`), the heal, harness, pattern and doctor checks, and the kept red runs. |
+| [`docs/events.md`](docs/events.md) | The event log: every event, its fields, and how a heal is read back. |
 | [`docs/baseline.md`](docs/baseline.md) | Measured baseline numbers per environment, each traceable to a run or receipt. |
 | [`docs/runtime-provenance.md`](docs/runtime-provenance.md) | What was taken from upstream, at which commit, and every change since. |
 | `docs/01`–`docs/06` | The template's own architecture, quota model, usage, patch notes, troubleshooting and factory patterns. |
 | [`docs/runtime-README.md`](docs/runtime-README.md) | The template's own README, unchanged, describing the runtime as its authors ship it. |
 | `.githooks/pre-commit` | A credential guard for commits. Enable it once per clone (see below). |
-| `receipts/phase-0/` | Evidence: the decisions log, the 100x run record, and every smoke run's raw files. |
+| `receipts/phase-0/`, `receipts/phase-1/` | Evidence: the decisions log, the 100x run record, and every smoke run's raw files, on GitHub and in the sandbox. |
 
 ## Run the smoke locally
 
@@ -50,26 +72,30 @@ bash .github/scripts/start_wazi_app.sh                # Xvfb + Electron + backgr
 rm -rf /tmp/wazi-smoke                                # start from an empty evidence folder
 WAZI_SMOKE_CALLS=25 bash .github/scripts/wazi_quota_smoke.sh
 python3 scripts/smoke_evidence.py /tmp/wazi-smoke     # independent recount; exit 0 = PASS
+python3 scripts/events_evidence.py /tmp/wazi-smoke/events.jsonl   # every heal, recomputed from its events
+bash .github/scripts/rift_doctor.sh                # install, app, service, egress, gateway, live probe
 ```
 
 The smoke answers `SMOKE-<n>` 25 times through the app's background service. When a call
 hits the free-tier wall, the script waits for the app's rotation, bounces the app so the
 engine re-binds, and retries the **same** call. `PASS` means every call eventually
-answered. Raw evidence lands in `/tmp/wazi-smoke/` (`summary.txt` and `call_<n>.out`).
+answered. Raw evidence lands in `/tmp/wazi-smoke/` (`summary.txt`, `call_<n>.out` and
+`events.jsonl`); a second run in the same folder first moves the earlier run's files to
+`/tmp/rift-runs/`, and two runs never share the folder (the second refuses while the first
+lives). After three calls that fail in a row the run stops and says so.
 
 On GitHub, dispatch **Wazi Quota Smoke** from the Actions tab; it uploads the same
 evidence as an artifact. Recount a downloaded artifact with `--archived` (its mtimes are
 download times, not the run's).
 
 **If a run fails here.** On a long-lived machine whose IP and nearby WARP exits are already
-burned (a shared sandbox after a few dozen calls), the default run fails, and it fails
-badly: the 240 s rotation wait is shorter than the app needs, the heal gives up, and the
-bounce that follows can leave the gateway refusing tunnels. After that every later call
-fails at 90–180 s each, nothing stops the run, and Ctrl-C is the only way out (findings F4
-then F6 in [docs/baseline.md](docs/baseline.md); four of four default sandbox runs ended
-FAIL, and one of them reached this cascade). Run the smoke on a fresh IP, or stop the run as soon as two calls in a
-row fail. These are the template's behaviour under exit-pool exhaustion, queued as the
-first phase-1 changes; they are not a sign that the install is broken.
+burned (a shared sandbox after a few dozen calls), the first calls hit the wall at once and
+every heal has to find a working exit. The app can take longer than the 240 s rotation wait
+to rotate (`WAZI_ROTATION_WAIT_S`); the heal then bounces anyway and probes, and it moves on
+to the next rotation when an exit is already at the wall. If the run still fails, it stops
+after three failures in a row (`WAZI_SMOKE_MAX_FAILS`) instead of grinding on. This is
+finding F4 of [docs/baseline.md](docs/baseline.md), softened but not removed: the rotation
+wait is still a fixed number.
 
 ## How the heal works
 
@@ -84,6 +110,21 @@ behind that address; the script then bounces the app so long-lived connections r
 through the new exit. The app's own 2-second watchdog and ledger decide which exits are
 burned (`egress.json`); the scripts only read that state and never guess.
 
+A `heal` is a bounded loop, and only a probe decides its outcome:
+
+1. wait for a new rotation (or, after the wait, bounce anyway);
+2. bounce the app, wait for the gateway to carry traffic;
+3. probe up to `WAZI_HEAL_PROBE_TRIES` (3) times: the engine can refuse the first probes
+   while it comes up after the bounce;
+4. if the probe answers with the wall, the exit was already used up before this run landed
+   on it: record it (`heal.exhausted`) and go back to step 1 for the next rotation, up to
+   `WAZI_HEAL_MAX_EXITS` (3) exits;
+5. `heal verified` only when a probe answered; anything else is `heal.failed`.
+
+Each step writes one JSON line to `events.jsonl`; [docs/events.md](docs/events.md) lists
+them. `scripts/events_evidence.py` reads a log back and refuses a heal whose recorded
+probes, exits or seconds disagree with its own events.
+
 ## Honest limits
 
 - The runtime needs Linux with Xvfb. There is no native desktop GUI in RIFT.
@@ -92,7 +133,14 @@ burned (`egress.json`); the scripts only read that state and never guess.
   records both.
 - The evidence verifier checks that each call answered with its own marker and that the
   script's summary adds up. It cannot tell whether the model's answer was clever, only that
-  it arrived, and it does not audit the summary's elapsed time.
+  it arrived, and it does not audit the summary's elapsed time. The events validator checks
+  a heal against its own events; it cannot tell whether the probe's answer was true.
+- The exit an app reports is logged, never used to decide anything: it changes within one
+  rotation (MASQUE and WireGuard, IPv4 and IPv6), as the GitHub runs show.
+- The checks run on scripted fakes (a fake engine, a fake app). The real app's behaviour is
+  proven only by the hammers, which each ran 150 calls on GitHub and in the sandbox; a
+  condition none of them met (for example three walled exits in a row on the real app) is
+  proven only on the fakes.
 - Every prompt, including the smoke's, leaves this machine through a Cloudflare WARP exit
   to a third-party free-tier provider. Nothing in RIFT changes where the model traffic goes.
 - The install puts about 780 MB under `~/wazi`, plus state under

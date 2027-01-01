@@ -57,6 +57,19 @@ run_env() {  # run_env <script> <events-file> <verdicts...>
   cat > "$T/home/.config/ai.wazicode.desktop/egress/egress.json" <<'JSON'
 {"routing": true, "autoRotate": true, "gatewayPort": 48124, "rotations": [], "history": [], "buckets": {}}
 JSON
+  rm -f "$T/rotate-keep"; [ -n "${FAKE_ROTATION_KEEP:-}" ] && echo "$FAKE_ROTATION_KEEP" > "$T/rotate-keep"
+  if [ "${FAKE_EGRESS_SEED:-0}" -eq 1 ]; then
+    # A long-lived machine: twelve rotations older than the rolling window keeps.
+    python3 - "$T/home/.config/ai.wazicode.desktop/egress/egress.json" <<'PY2'
+import json, sys, time
+path = sys.argv[1]
+state = json.load(open(path))
+old = int(time.time() * 1000) - 3_600_000
+state["rotations"] = [old + i for i in range(12)]
+state["history"] = [{"at": old + i, "transport": "fake", "ip": "203.0.113.1", "ok": True} for i in range(12)]
+json.dump(state, open(path, "w"))
+PY2
+  fi
   env -i $(fake_machine_env "$T" "$FAKE_PORT" "$events") \
       bash "$script" "${HEAL_ARGS:-heal}" > "$T/stdout" 2> "$T/stderr"
   local rc=$?
@@ -145,10 +158,12 @@ expect "event heal.verified absent" "$(grep -c '"event":"heal.verified"' "$T/our
 # next exit to move to, so the heal ends as the template's does, with the same text.
 run_env "$UPSTREAM" "$T/up.jsonl" wall; up_rc=$?; cp "$T/stdout" "$T/up.out"
 run_env "$OURS" "$T/ours.jsonl" wall; ours_rc=$?
-echo "S5 wall with no rotation observed (no next exit; same as upstream)"
+echo "S5 wall with no rotation observed (no next exit; upstream's text plus the burned-exit count)"
 expect "exit (ours)" "$ours_rc" "1"
 expect "exit (upstream)" "$up_rc" "1"
-expect "stdout byte-identical to upstream" "$(cmp -s "$T/stdout" "$T/up.out" && echo yes || echo no)" "yes"
+expect "stdout identical to upstream apart from the burned-exit clause" "$(sed -E 's/; burned_exits=[0-9]+//' "$T/stdout" | cmp -s - "$T/up.out" && echo yes || echo no)" "yes"
+expect "failure line names the burned exits" "$(grep -c 'verdict=2); .*burned_exits=0' "$T/stdout")" "1"
+expect "event heal.failed burned_exits" "$(event_field "$T/ours.jsonl" heal.failed burned_exits)" "0"
 expect "probes made" "$(probes)" "1"
 expect "event heal.failed verdict" "$(event_field "$T/ours.jsonl" heal.failed verdict)" "2"
 
@@ -247,6 +262,21 @@ echo "S12 slow at the end: seconds agree with the line's own timestamp"
 expect "exit (ours)" "$ours_rc" "0"
 expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$T/ours.jsonl" >/dev/null 2>&1 && echo yes || echo no)" "yes"
 expect "heal verified" "$(grep -c '"event":"heal.verified"' "$T/ours.jsonl")" "1"
+
+# S13: the rolling window shrinks while the heal waits. The app's rotations[]
+# is a rolling one-hour window: on a long-lived machine old entries drop out,
+# so the count can fall while a rotation lands (sandbox, 2027-01-01 06:09 UTC:
+# 12 -> 1 with a rotation 112 s into the wait). The heal must still see it.
+( sleep 2; : > "$T/rotate-now" ) &
+TRIGGER_PID=$!
+KEEP_ROTATE_TRIGGER=1 FAKE_EGRESS_SEED=1 FAKE_ROTATION_KEEP=2 WAZI_ROTATION_WAIT_S=20 run_env "$OURS" "$T/ours.jsonl" ok; ours_rc=$?
+wait "$TRIGGER_PID" 2>/dev/null
+echo "S13 the rolling rotation count shrinks while the heal waits"
+expect "exit (ours)" "$ours_rc" "0"
+expect "rotation completed printed" "$(grep -c 'rotation completed (count 12 -> 2)' "$T/stdout")" "1"
+expect "no timeout declared" "$(grep -c 'no new egress rotation observed' "$T/stdout")" "0"
+expect "event rotation.observed" "$(grep -c '"event":"rotation.observed"' "$T/ours.jsonl")" "1"
+expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$T/ours.jsonl" >/dev/null 2>&1 && echo yes || echo no)" "yes"
 
 # S8: events never leak a gateway URL or password.
 echo "S8 events carry no credential"

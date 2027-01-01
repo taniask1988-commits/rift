@@ -86,8 +86,17 @@ DEFECTS = [
          old='WAZI_HEAL_MAX_EXITS="${WAZI_HEAL_MAX_EXITS:-3}"', new='WAZI_HEAL_MAX_EXITS="${WAZI_HEAL_MAX_EXITS:-1}"  # SEEDED'),
     dict(id="heal-reexit-without-rotation", file=LIFECYCLE, cmd=HEAL,
          what="the rotation baseline is taken only for the first exit, so the second exit is probed without a new rotation",
-         old='    baseline="$(egress_rotations)"; rotated=1\n',
-         new='    [ "$exit_try" -gt 1 ] || baseline="$(egress_rotations)"; rotated=1  # SEEDED: stale baseline\n'),
+         old='    baseline_ms="$(egress_last_rotation_ms)"; rotated=1\n',
+         new='    [ "$exit_try" -gt 1 ] || baseline_ms="$(egress_last_rotation_ms)"; rotated=1  # SEEDED: stale baseline\n'),
+    dict(id="rotation-by-count", file=LIFECYCLE, cmd=HEAL,
+         what="a rotation is detected by the length of the rolling rotations[] window, which can shrink while the heal waits",
+         old='''    stamps = [item.get("at") for item in (state.get("history") or []) if isinstance(item.get("at"), int)]
+    if not stamps:
+        stamps = [item for item in (state.get("rotations") or []) if isinstance(item, int)]
+    print(max(stamps) if stamps else 0)
+''',
+         new='''    print(len(state.get("rotations") or []))  # SEEDED: the rolling count decides
+'''),
     dict(id="heal-t0-before-begin-stamp", file=LIFECYCLE, cmd=HEAL,
          what="the heal's clock starts before its heal.begin line is stamped, so seconds includes the begin line's own field reads",
          old='''  rift_emit_egress heal.begin

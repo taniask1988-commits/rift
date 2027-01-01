@@ -67,7 +67,7 @@ SCHEMA: dict[str, dict[str, str]] = {
 # Optional fields: present only on some occurrences.
 OPTIONAL: dict[str, dict[str, str]] = {
     "probe": {"out_bytes": "int", "try": "int"},
-    "heal.verified": {"exits": "int"}, "heal.failed": {"exits": "int"},
+    "heal.verified": {"exits": "int"}, "heal.failed": {"exits": "int", "burned_exits": "int"},
 }
 CREDENTIAL_RE = re.compile(r"://[^\s/@:]+:[^\s/@]+@|ghp_[A-Za-z0-9]{20,}|github_pat_|-----BEGIN")
 HEAL_ENDS = ("heal.verified", "heal.failed")

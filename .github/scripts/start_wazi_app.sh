@@ -169,21 +169,61 @@ wait_for_egress_routing() {
   return 0
 }
 
+# RIFT (phase 1): the time of the newest rotation in the app's ledger, from the
+# cumulative history (falling back to rotations[]). A count cannot decide this:
+# rotations[] is a rolling window, so it can shrink while a heal waits and hide
+# a rotation that did happen (sandbox run of 2027-01-01 06:09 UTC: 12 -> 1
+# while a rotation landed 112 s into the wait).
+egress_last_rotation_ms() {
+  python3 -c '
+import json, sys
+try:
+    with open(sys.argv[1]) as handle:
+        state = json.load(handle)
+    stamps = [item.get("at") for item in (state.get("history") or []) if isinstance(item.get("at"), int)]
+    if not stamps:
+        stamps = [item for item in (state.get("rotations") or []) if isinstance(item, int)]
+    print(max(stamps) if stamps else 0)
+except Exception:
+    print(0)
+' "$EGRESS_JSON" 2>/dev/null || echo 0
+}
+
+# wait_for_new_rotation <newest-rotation-ms-at-start>
+# Returns 0 when the ledger records a rotation newer than that time. The count
+# in the log line and the event is the rolling window's length, for reading
+# only. The ledger is read once more after the last sleep, so a rotation that
+# lands in the last seconds of the wait is not missed.
 wait_for_new_rotation() {
-  local baseline="$1" waited=0 current
-  while [ "$waited" -lt "$WAZI_ROTATION_WAIT_S" ]; do
-    current="$(egress_rotations)"
-    if [ "$current" -gt "$baseline" ] 2>/dev/null; then
-      log "rotation completed (count ${baseline} -> ${current})."
-      rift_emit rotation.observed "from=$baseline" "to=$current" "waited_s=$waited" "transport=$(egress_transport)" "exit_ip=$(egress_exit_ip)"
+  local baseline_ms="$1" waited=0 current newest
+  current="$(egress_rotations)"
+  while :; do
+    newest="$(egress_last_rotation_ms)"
+    if [ "$newest" -gt "$baseline_ms" ] 2>/dev/null; then
+      log "rotation completed (count ${current} -> $(egress_rotations))."
+      rift_emit rotation.observed "from=$current" "to=$(egress_rotations)" "waited_s=$waited" "transport=$(egress_transport)" "exit_ip=$(egress_exit_ip)"
       return 0
     fi
+    [ "$waited" -ge "$WAZI_ROTATION_WAIT_S" ] && break
     sleep 5
     waited=$((waited+5))
   done
   log "::warning:: no new egress rotation observed within ${WAZI_ROTATION_WAIT_S}s."
   rift_emit rotation.timeout "waited_s=$waited" "transport=$(egress_transport)" "exit_ip=$(egress_exit_ip)"
   return 1
+}
+
+# RIFT (phase 1): how many exits the app's own ledger (egress.json buckets) holds
+# as burned and will not reuse yet. Read, never written.
+egress_burned_exits() {
+  python3 -c '
+import json, sys
+try:
+    with open(sys.argv[1]) as handle:
+        print(len(json.load(handle).get("buckets") or {}))
+except Exception:
+    print(0)
+' "$EGRESS_JSON" 2>/dev/null || echo 0
 }
 
 # RIFT (phase 1): the active exit as event fields (never the gateway URL).
@@ -336,9 +376,7 @@ do_start() {
     fi
     if [ "$verdict" -eq 2 ]; then
       log "free-tier window exhausted (pass ${pass}); waiting for the app's egress rotation, then bouncing."
-      local baseline
-      baseline="$(egress_rotations)"
-      wait_for_new_rotation "${baseline:-0}" || true
+      wait_for_new_rotation "$(egress_last_rotation_ms)" || true
     else
       log "engine probe failed (pass ${pass}); bouncing the app before retrying."
     fi
@@ -364,10 +402,10 @@ do_heal() {
   # there is no next exit to try, so that heal ends as the template's did.
   # Only the probe decides; the exit IP the app reports can change within one
   # rotation (MASQUE and WireGuard, IPv4 and IPv6), so it is logged, not checked.
-  local exit_try=1 probes=0 try baseline rotated verdict=0
+  local exit_try=1 probes=0 try baseline_ms rotated verdict=0
   while :; do
-    baseline="$(egress_rotations)"; rotated=1
-    if ! wait_for_new_rotation "${baseline:-0}"; then
+    baseline_ms="$(egress_last_rotation_ms)"; rotated=1
+    if ! wait_for_new_rotation "$baseline_ms"; then
       # No rotation observed: force one by bouncing, which re-establishes the
       # engine behind the current (possibly fresh) exit.
       log "no rotation observed; bouncing anyway to re-bind the engine."
@@ -399,8 +437,10 @@ do_heal() {
     fi
     break
   done
-  log "::warning:: heal completed but the probe did not pass (verdict=${verdict}); $(egress_summary)"
-  rift_emit_since heal.failed "$t0" "probes=$probes" "exits=$exit_try" "verdict=$verdict"
+  # The count of burned exits says whether a next exit could ever have come.
+  local burned; burned="$(egress_burned_exits)"
+  log "::warning:: heal completed but the probe did not pass (verdict=${verdict}); $(egress_summary); burned_exits=${burned}"
+  rift_emit_since heal.failed "$t0" "probes=$probes" "exits=$exit_try" "verdict=$verdict" "burned_exits=$burned"
   return 1
 }
 

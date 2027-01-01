@@ -21,11 +21,23 @@ if [ -n "${FAKE_ROTATE_TRIGGER:-}" ] && [ -f "${FAKE_EGRESS_JSON:-/nonexistent}"
     kill -0 "$FAKE_APP_PID" 2>/dev/null || exit 0
     mv "$FAKE_ROTATE_TRIGGER" "$FAKE_ROTATE_TRIGGER.taken" 2>/dev/null || exit 0
     python3 - "$FAKE_EGRESS_JSON" <<'PY'
-import json, sys, time
+import json, os, sys, time
 path = sys.argv[1]
 state = json.load(open(path))
-state.setdefault("rotations", []).append(int(time.time() * 1000))
-state.setdefault("history", []).append({"at": int(time.time() * 1000), "transport": "fake", "ip": "203.0.113.1", "ok": True})
+now = int(time.time() * 1000)
+state.setdefault("rotations", []).append(now)
+state.setdefault("history", []).append({"at": now, "transport": "fake", "ip": "203.0.113.1", "ok": True})
+# The real app's rotations[] is a rolling window. When the file named by
+# FAKE_ROTATE_KEEP_FILE holds a number, the fake keeps only that many, so a test
+# can shrink the count while history grows. A file, read at rotation time, for
+# the same reason as the trigger: the app instance that rotates was launched earlier.
+keep_file = os.environ.get("FAKE_ROTATE_KEEP_FILE")
+try:
+    keep = open(keep_file).read().strip() if keep_file else ""
+except OSError:
+    keep = ""
+if keep:
+    state["rotations"] = state["rotations"][-int(keep):]
 state["active"] = {"transport": "fake", "ip": "203.0.113.1"}
 json.dump(state, open(path, "w"))
 PY
