@@ -1,4 +1,4 @@
-# red run for heal-one-exit, seeded by scripts/seed_red.py from 26ed5c5
+# red run for heal-one-exit, seeded by scripts/seed_red.py from ad178ff
 # defect: the heal gives up after one walled exit (the behaviour that lost call 40 on GitHub)
 # file: .github/scripts/start_wazi_app.sh
 # command (in a git-archive copy): UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh
@@ -26,14 +26,10 @@ S9 the first exit is already at the wall (finding F7): move to the next rotation
   FAIL two rotations observed: got '1', want '2'
   FAIL rotation, wall probe, next rotation, next probe, verified (in that order): got 'rotation.observed wall', want 'rotation.observed wall rotation.observed probe heal.verified'
 S10 exit budget exhausted (2 exits, all at the wall)
-  FAIL probes made (one per exit): got '1', want '2'
-  FAIL bounces (one per exit): got '1', want '2'
-  FAIL event heal.failed exits: got '1', want '2'
-  FAIL event heal.exhausted count (one per given-up exit): got '0', want '1'
 S11 slow machine: seconds agree with the line's own timestamp
 S12 slow at the end: seconds agree with the line's own timestamp
 S13 the rolling rotation count shrinks while the heal waits
 S14 the bounce fails: the heal ends with heal.failed, reason bounce
 S14b the service never answers: the start ends with start.failed, reason service
 S8 events carry no credential
-=== 63 expectations hold, 15 failed ===
+=== 67 expectations hold, 11 failed ===

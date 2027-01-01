@@ -277,17 +277,35 @@ What the timings show:
 
 | Check | Runs | Expectations / cases | Seeded defects that make it fail |
 |---|---|---|---|
-| `verify/test_heal.sh` | the real `start_wazi_app.sh` and the unmodified upstream template on a fake machine | 78 | 13 |
+| `verify/test_heal.sh` | the real `start_wazi_app.sh` and the unmodified upstream template on a fake machine | 78 | 10 |
 | `verify/test_smoke_harness.sh` | the real `wazi_quota_smoke.sh` on the fake machine | 52 | 6 |
-| `verify/test_patterns.sh` | the pattern table, the real wall text from a receipt, every consumer | 42 | 6 |
-| `verify/test_doctor.sh` | `rift doctor` on planted faults and on `--only` spellings | 30 | 3 |
+| `verify/test_patterns.sh` | the pattern table, the real wall text from a receipt, every consumer | 42 | 7 |
+| `verify/test_doctor.sh` | `rift doctor` on planted faults and on `--only` spellings | 30 | 2 |
 | `scripts/test_events_evidence.py` | the events validator | 29 tests | 6 |
 | `verify/heal_model.py` | the heal as a model: every answer sequence up to nine probes against every rotation pattern up to three exits, exhaustive | 413,336 runs | 5 |
-| `verify/properties_evidence.py` | the evidence verifier's model, exhaustive | 27,864 states | 8 |
+| `verify/properties_evidence.py` | the evidence verifier's model, exhaustive | 27,864 states | 7 |
 
-Every seeded defect is planted in a throwaway copy of one file and the failing output is
-kept under `verify/red/`; `python3 -I scripts/seed_red.py` re-creates all of them and
+The last column counts the defects by the check that goes red, 43 in all. Every seeded defect
+is planted in a throwaway copy of one file and the failing output is kept under `verify/red/`; `python3 -I scripts/seed_red.py` re-creates all of them and
 refuses to continue if a check stays green with its defect in place.
+
+`.github/workflows/ci.yml` runs these checks on a GitHub runner on every push. The
+heal check failed there three times on 2027-01-01 while it passed in the sandbox each
+time: runs `53140036350` and `53148056748` stopped scenario S10 after one exit (no
+rotation seen in the 20 s wait) and `53146244727` failed in the same step. The fake
+app's rotation watcher handled one trigger per app launch and then stopped; a repeated
+S9-to-S10 experiment showed that such a watcher leaves a running app that ignores every
+later trigger until the next bounce. Whether that was the runner's cause is not known.
+Since `bf66a68` the watcher lives as long as the app, and the runner passed the check
+in runs `53152463040` (twice) and `53154732725`. The check keeps each run's script text,
+events, engine calls, ledger, processes and trigger files, and prints the last six when
+an expectation fails on CI.
+
+Regenerating the planted defects on `bf66a68` found one that survived:
+`heal-reexit-without-rotation` left the heal check green, because the second rotation
+of scenario S9 landed up to half a second after the engine's wall answer, so whether
+the heal met it on the walled exit or only after moving on was timing. Since `ad178ff`
+the fake engine answers a wall only after the rotation it triggers is in the ledger.
 
 ## Cold-start bar
 
