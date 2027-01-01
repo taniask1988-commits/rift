@@ -1,4 +1,4 @@
-# red run for evidence-invariant, seeded by scripts/seed_red.py from e09fba9
+# red run for evidence-invariant, seeded by scripts/seed_red.py from 0b4b053
 # defect: whole-line marker match weakened to a substring match
 # file: scripts/smoke_evidence.py
 # command (in a git-archive copy): python3 -I verify/properties_evidence.py
