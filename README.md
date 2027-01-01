@@ -99,14 +99,14 @@ download times, not the run's).
 **If a run fails here.** On a long-lived machine whose IP and nearby WARP exits are already
 burned (a shared sandbox after a few hundred calls), the first calls hit the wall at once
 and the app can take many minutes to find an exit it does not already hold as burned; its
-own ledger decides, and the scripts only read it. The heal waits `WAZI_ROTATION_WAIT_S`
-(240 s) for that rotation, then bounces anyway and probes; when the probe answers with the
+own ledger decides, and the scripts only read it. The heal waits for that rotation, then
+bounces anyway and probes; when the probe answers with the
 wall the heal moves on to the next rotation, up to three exits. If the app has nothing
 fresh, the run stops after three failures in a row (`WAZI_SMOKE_MAX_FAILS`) and the heal's
-last line says how many exits the app holds as burned. On such a machine give the app more
-time, for example `WAZI_ROTATION_WAIT_S=600`, or run on a fresh IP. This is finding F4 of
-[docs/baseline.md](docs/baseline.md), softened but not removed: the rotation wait is still
-a fixed number.
+last line says how many exits the app holds as burned. The heal waits `WAZI_ROTATION_WAIT_S`
+(600 s) for a rotation; on a machine where the app takes longer, raise it, or run on a
+fresh IP. This is finding F4 of [docs/baseline.md](docs/baseline.md): the wait is a fixed
+number, now long enough for the runs measured so far.
 
 **The scripted checks.** `bash verify/test_patterns.sh`, `bash verify/test_doctor.sh`,
 `bash verify/test_smoke_harness.sh` and `python3 -I scripts/test_events_evidence.py` need

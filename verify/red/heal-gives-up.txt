@@ -1,0 +1,40 @@
+# red run for heal-gives-up, seeded by scripts/seed_red.py from 1e649d9
+# defect: the heal probes once after a bounce and gives up (the template's phase-0 behaviour)
+# file: .github/scripts/start_wazi_app.sh
+# command (in a git-archive copy): UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh
+# exit: 1
+FAIL heal-gives-up (exit 1): FAIL exit (ours): got '1', want '0'
+upstream reference: the template with its app process pattern suffixed -fake (no other change)
+=== heal scenarios: ours (phase 1) vs upstream template c909c57e, same fake machine ===
+S1 first probe answers
+S2 first probe fails empty, second answers (finding F1)
+  FAIL exit (ours): got '1', want '0'
+  FAIL probes made (ours): got '1', want '2'
+  FAIL event heal.verified probes: got '', want '2'
+  FAIL retry line printed once: got '0', want '1'
+  FAIL heal verified printed: got '0', want '1'
+S3 two probes fail, third answers
+  FAIL exit (ours): got '1', want '0'
+  FAIL probes made: got '1', want '3'
+  FAIL event heal.verified probes: got '', want '3'
+S4 probe budget exhausted (3 tries, engine answers on the 4th)
+  FAIL probes made: got '1', want '3'
+  FAIL event heal.failed probes: got '1', want '3'
+S5 wall with no rotation observed (no next exit; upstream's text plus the burned-exit count)
+S6 rotation timeout, then a probe that needs a retry
+  FAIL exit (ours): got '1', want '0'
+  FAIL event heal.verified probes: got '', want '2'
+S7 rotation observed
+S9 the first exit is already at the wall (finding F7): move to the next rotation
+S10 exit budget exhausted (2 exits, all at the wall)
+S11 slow machine: seconds agree with the line's own timestamp
+  FAIL exit (ours): got '1', want '0'
+  FAIL heal verified: got '0', want '1'
+S12 slow at the end: seconds agree with the line's own timestamp
+  FAIL exit (ours): got '1', want '0'
+  FAIL heal verified: got '0', want '1'
+S13 the rolling rotation count shrinks while the heal waits
+S14 the bounce fails: the heal ends with heal.failed, reason bounce
+S14b the service never answers: the start ends with start.failed, reason service
+S8 events carry no credential
+=== 62 expectations hold, 16 failed ===

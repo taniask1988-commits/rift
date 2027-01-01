@@ -28,14 +28,17 @@ set -uo pipefail
 #   status  print app/service/egress state.
 #
 # Env: WAZI_HOME (default ~/wazi), WAZI_DISPLAY (:99), WAZI_START_PASSES (3),
-#      WAZI_ROTATION_WAIT_S (240), WAZI_PROBE_MODEL, WAZI_SERVICE_WAIT_S (240),
+#      WAZI_ROTATION_WAIT_S (600), WAZI_PROBE_MODEL, WAZI_SERVICE_WAIT_S (240),
 #      WAZI_HEAL_PROBE_TRIES (3), WAZI_HEAL_PROBE_SETTLE_S (5),
 #      WAZI_GATEWAY_WAIT_S (60), WAZI_HEAL_MAX_EXITS (3).
 
 WAZI_HOME="${WAZI_HOME:-$HOME/wazi}"
 WAZI_DISPLAY="${WAZI_DISPLAY:-:99}"
 WAZI_START_PASSES="${WAZI_START_PASSES:-3}"
-WAZI_ROTATION_WAIT_S="${WAZI_ROTATION_WAIT_S:-240}"
+# RIFT (phase 1, finding F4): 600 s instead of the template's 240. On GitHub
+# run 53124736103 the app's rotation landed 250 s after the wall hit, 11 s after
+# the heal had given up and bounced into the burned exit; the call was lost.
+WAZI_ROTATION_WAIT_S="${WAZI_ROTATION_WAIT_S:-600}"
 WAZI_SERVICE_WAIT_S="${WAZI_SERVICE_WAIT_S:-240}"
 WAZI_PROBE_MODEL="${WAZI_PROBE_MODEL:-opencode/deepseek-v4.1-flash-free}"
 # RIFT (phase 1): heal retries. After a bounce the engine can refuse the first
