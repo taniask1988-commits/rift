@@ -28,6 +28,8 @@ HEAL = f"UPSTREAM_START_SCRIPT={ROOT}/../sources/wazi-code-actions-template/.git
 DOCTOR = "bash verify/test_doctor.sh"
 PATTERNS = "bash verify/test_patterns.sh"
 HARNESS = "bash verify/test_smoke_harness.sh"
+HEAL_MODEL = "verify/heal_model.py"
+MODEL = "python3 -I verify/heal_model.py"
 EVENTS = "python3 -I scripts/test_events_evidence.py"
 
 VERIFIER = "scripts/smoke_evidence.py"
@@ -71,6 +73,33 @@ DEFECTS = [
          old='        return Verdict("UNVERIFIED", unanswered, reasons)',
          new='        raise RuntimeError("seeded: judge does not return on missing evidence")'),
     # phase 1: the heal
+    # phase 1: the heal model (exhaustive)
+    dict(id="model-extra-probe", file=HEAL_MODEL, cmd=MODEL,
+         what="the modelled heal probes one time more per exit than the budget allows",
+         old="""            if verdict != "other" or try_no >= probe_tries:
+""",
+         new="""            if verdict != "other" or try_no > probe_tries:  # SEEDED: one probe too many
+"""),
+    dict(id="model-gives-up-on-wall", file=HEAL_MODEL, cmd=MODEL,
+         what="the modelled heal gives up on a walled exit although a rotation was observed and exits remain",
+         old="""        if verdict == "wall" and rotated and exit_try < max_exits:
+""",
+         new="""        if verdict == "wall" and exit_try < max_exits:  # SEEDED: a rotation is ignored
+"""),
+    dict(id="model-false-verified", file=HEAL_MODEL, cmd=MODEL,
+         what="the modelled heal reports verified on any answer but other",
+         old="""            if verdict == "ok":
+                return {"exit": 0,""",
+         new="""            if verdict != "other":  # SEEDED: a wall counts as verified
+                return {"exit": 0,"""),
+    dict(id="model-reprobe-walled-exit", file=HEAL_MODEL, cmd=MODEL,
+         what="the modelled heal retries a probe on an exit that answered with the wall",
+         old="""            if verdict != "other" or try_no >= probe_tries:
+                break
+""",
+         new="""            if verdict != "wall" or try_no >= probe_tries:  # SEEDED: a wall is retried like a cold probe
+                break
+"""),
     dict(id="heal-gives-up", file=LIFECYCLE, cmd=HEAL,
          what="the heal probes once after a bounce and gives up (the template's phase-0 behaviour)",
          old='WAZI_HEAL_PROBE_TRIES="${WAZI_HEAL_PROBE_TRIES:-3}"', new='WAZI_HEAL_PROBE_TRIES="${WAZI_HEAL_PROBE_TRIES:-1}"  # SEEDED'),
