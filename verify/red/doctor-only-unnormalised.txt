@@ -1,0 +1,21 @@
+# red run for doctor-only-unnormalised, seeded by scripts/seed_red.py from 59295b0
+# defect: the doctor validates a check name without lower-casing it, so --only Xvfb is refused while the name it prints is accepted in one spelling only
+# file: .github/scripts/rift_doctor.sh
+# command (in a git-archive copy): bash verify/test_doctor.sh
+# exit: 1
+FAIL doctor-only-unnormalised (exit 1): FAIL exit: got '2', want '0'
+=== rift doctor: control, planted faults, repair (throwaway layout) ===
+control: clean layout
+planted: staged copy corrupted
+repair: --repair on the same layout
+repair: --repair on a layout that also lacks the shims (not repairable)
+probe: a wall text only the table knows (FreeUsageLimitError)
+planted: unpatched CLI
+planted: wrong engine version
+--only with mixed spellings runs every check it names
+  FAIL exit: got '2', want '0'
+  FAIL runs Xvfb: got '0', want '1'
+  FAIL runs staged copy: got '0', want '1'
+  FAIL runs engine: got '0', want '1'
+  FAIL runs nothing else: got '0', want '3'
+=== 25 expectations hold, 5 failed ===
