@@ -1,0 +1,3 @@
+  - call 136 did not answer with a whole line 'SMOKE-136'
+  - call 137 did not answer with a whole line 'SMOKE-137'
+EVIDENCE VERDICT: FAIL

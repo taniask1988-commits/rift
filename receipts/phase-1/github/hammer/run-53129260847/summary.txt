@@ -1,0 +1,12 @@
+=== Wazi quota smoke summary ===
+calls_ok: 143/150
+calls_healed_after_rotation: 5
+calls_failed: 2
+calls_answered: 148/150
+app_rotations_during_run: 0 -> 11
+exit_ips_seen: 104.28.195.105 104.28.227.105 104.28.195.106 104.28.227.106 2a09:bac1:76c0:c8::4f9:74 2a09:bac5:7971:31eb::4f9:16 2a09:bac1:76c0:c8::e:28e
+elapsed_s: 1379
+events_file: /tmp/wazi-smoke/events.jsonl
+events_complete: yes (1 run.begin, 1 run.summary)
+stopped_early: no
+VERDICT: FAIL — 2 call(s) failed even after app self-healing.

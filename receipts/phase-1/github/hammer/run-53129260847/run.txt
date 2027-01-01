@@ -1,0 +1,6 @@
+run_id: 53129260847
+branch: phase-1
+commit: bb89cb7 (rotation wait 600 s, before the second heal per call)
+workflow: Wazi Quota Smoke (workflow_dispatch, calls=150)
+started: 2027-01-01T11:02:38Z
+result: failure — 148 of 150 answered (143 ok, 5 healed, 2 failed), all 150 attempted

@@ -1,0 +1,8 @@
+heal: heal.verified in 37.1s, exits=1, probes=1 ['ok'], exit 104.28.195.105 (WARP built-in (MASQUE))
+heal: heal.verified in 39.1s, exits=1, probes=1 ['ok'], exit 104.28.195.106 (WARP built-in (MASQUE))
+heal: heal.verified in 42.0s, exits=1, probes=1 ['ok'], exit 104.28.227.106 (WARP built-in (MASQUE))
+heal: heal.verified in 47.0s, exits=1, probes=1 ['ok'], exit 104.28.227.105 (WARP built-in (MASQUE))
+heal: heal.failed in 74.2s, exits=3, probes=3 ['wall', 'wall', 'wall'], exit 2a09:bac1:76c0:c8::4f9:74 (WARP built-in (WireGuard))
+heal: heal.failed in 612.5s, exits=1, probes=1 ['wall'], exit 2a09:bac1:76c0:c8::4f9:74 (WARP built-in (WireGuard))
+heal: heal.verified in 151.9s, exits=1, probes=1 ['ok'], exit 2a09:bac5:7971:31eb::4f9:16 (WARP built-in (WireGuard))
+EVENTS VERDICT: PASS (7 heal(s))
