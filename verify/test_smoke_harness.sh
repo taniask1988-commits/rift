@@ -75,7 +75,20 @@ expect "verdict" "$(printf '%s\n' "$OUT" | grep -c 'VERDICT: PASS')" "1"
 expect "summary names the events file" "$(summary_line events_file)" "events_file: $EVENTS"
 expect "summary counts the answered calls" "$(summary_value calls_answered)" "5/5"
 expect "summary says the events are complete" "$(summary_value events_complete | cut -c1-2)" "ye"
-expect "no event line repeats a field" "$(grep -cE '"[a-z_]+":[^,}]+,"\1"' "$EVENTS")" "0"
+expect "no event line repeats a field" "$(python3 -I - "$EVENTS" <<'PY'
+import json, sys
+def repeats(pairs):
+    keys = [k for k, _ in pairs]
+    return len(keys) != len(set(keys))
+n = 0
+for line in open(sys.argv[1]):
+    try:
+        n += bool(json.loads(line, object_pairs_hook=repeats))
+    except ValueError:
+        pass
+print(n)
+PY
+)" "0"
 expect "stopped_early" "$(summary_value stopped_early)" "no"
 expect "engine runs" "$(grep -c . "$T/engine.log")" "5"
 expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$EVENTS" >/dev/null 2>&1 && echo yes || echo no)" "yes"

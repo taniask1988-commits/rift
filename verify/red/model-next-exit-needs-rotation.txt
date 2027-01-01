@@ -1,9 +1,0 @@
-# red run for model-next-exit-needs-rotation, seeded by scripts/seed_red.py from 3a00c60
-# defect: the modelled heal moves to the next exit although no rotation was observed
-# file: verify/heal_model.py
-# command (in a git-archive copy): python3 -I verify/heal_model.py
-# exit: 1
-FAIL model-next-exit-needs-rotation (exit 1): FAIL an exit was given up although no rotation was observed for it: 154218 run(s); first on answers=['wall'] rotations=[False]
-model runs visited: 413336 (every answer sequence up to 9 probes, every rotation pattern up to 3 exits)
-FAIL an exit was given up although no rotation was observed for it: 154218 run(s); first on answers=['wall'] rotations=[False]
-FAIL: 1 propert(ies) violated
