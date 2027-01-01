@@ -74,31 +74,31 @@ DEFECTS = [
          new='        raise RuntimeError("seeded: judge does not return on missing evidence")'),
     # phase 1: the heal
     # phase 1: the heal model (exhaustive)
-    dict(id="model-extra-probe", file=HEAL_MODEL, cmd=MODEL,
+    dict(id="model-bounded", file=HEAL_MODEL, cmd=MODEL,
          what="the modelled heal probes one time more per exit than the budget allows",
          old="""            if verdict != "other" or try_no >= probe_tries:
 """,
          new="""            if verdict != "other" or try_no > probe_tries:  # SEEDED: one probe too many
 """),
-    dict(id="model-gives-up-on-wall", file=HEAL_MODEL, cmd=MODEL,
+    dict(id="model-next-exit-needs-rotation", file=HEAL_MODEL, cmd=MODEL,
          what="the modelled heal moves to the next exit although no rotation was observed",
          old="""        if verdict == "wall" and rotated and exit_try < max_exits:
 """,
          new="""        if verdict == "wall" and exit_try < max_exits:  # SEEDED: a rotation is ignored
 """),
-    dict(id="model-ignores-rotation", file=HEAL_MODEL, cmd=MODEL,
+    dict(id="model-gives-up-only-when-it-must", file=HEAL_MODEL, cmd=MODEL,
          what="the modelled heal gives up on a walled exit although a rotation was observed and exits remain",
          old="""        if verdict == "wall" and rotated and exit_try < max_exits:
 """,
          new="""        if False:  # SEEDED: a walled exit always ends the heal
 """),
-    dict(id="model-false-verified", file=HEAL_MODEL, cmd=MODEL,
+    dict(id="model-verified-only-by-ok", file=HEAL_MODEL, cmd=MODEL,
          what="the modelled heal reports verified on any answer but other",
          old="""            if verdict == "ok":
                 return {"exit": 0,""",
          new="""            if verdict != "other":  # SEEDED: a wall counts as verified
                 return {"exit": 0,"""),
-    dict(id="model-reprobe-walled-exit", file=HEAL_MODEL, cmd=MODEL,
+    dict(id="model-no-reprobe-on-walled-exit", file=HEAL_MODEL, cmd=MODEL,
          what="the modelled heal retries a probe on an exit that answered with the wall",
          old="""            if verdict != "other" or try_no >= probe_tries:
                 break
