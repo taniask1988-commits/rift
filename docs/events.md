@@ -44,7 +44,7 @@ only.
 | `gateway.timeout` | when it does not within `WAZI_GATEWAY_WAIT_S` | `port`, `waited_s`, `last_code` |
 | `probe` | every probe, in start and in heal | `phase` (`start` or `heal`), `verdict` (`ok`, `wall`, `other`), `rc`, `seconds`, and on a failure `out_bytes` |
 | `start.ready` | start passed its probe | `pass`, `seconds`, `rotations`, `transport`, `exit_ip` |
-| `start.failed` | start used all its passes | `passes`, `seconds`, `transport`, `exit_ip` |
+| `start.failed` | start used all its passes, or stopped before any probe | `passes`, `seconds`, `transport`, `exit_ip`, and `reason` (`launch`, `service`, `bounce`) when it stopped before the passes ran out |
 | `rotation.observed` | the ledger records a rotation newer than when the wait began (decided on the newest time in the cumulative `history[]`; `from` and `to` are the rolling `rotations[]` lengths before and after, for reading only, and `to` can be smaller than `from` on a long-lived machine) | `from`, `to`, `waited_s`, `transport`, `exit_ip` |
 | `rotation.timeout` | it did not within `WAZI_ROTATION_WAIT_S` | `waited_s`, `transport`, `exit_ip` |
 | `bounce.begin` | before the app is stopped | — |
@@ -52,7 +52,7 @@ only.
 | `heal.begin` | `heal` mode starts | `rotations`, `transport`, `exit_ip` |
 | `heal.verified` | a probe answered after a bounce | `probes`, `exits`, `seconds`, `rotations`, `transport`, `exit_ip` |
 | `heal.exhausted` | the exit a rotation landed on already answers with the wall; the heal moves to the next rotation | `exits` (1-based count of exits tried), `max_exits`, `probes`, `rotations`, `transport`, `exit_ip` |
-| `heal.failed` | the probe budget ran out per exit, every exit was at the wall, or there was no rotation to move to | `probes`, `exits`, `verdict`, `seconds`, `rotations`, `transport`, `exit_ip`, and `burned_exits` (how many exits the app's ledger holds as burned; many means no fresh exit could come) |
+| `heal.failed` | the probe budget ran out per exit, every exit was at the wall, there was no rotation to move to, or the bounce itself failed | `probes`, `exits`, `verdict`, `seconds`, `rotations`, `transport`, `exit_ip`, `burned_exits` (how many exits the app's ledger holds as burned; many means no fresh exit could come), and `reason` (`bounce`) when the app did not come back and `verdict` is 0 |
 | `run.begin` | the smoke starts | `calls`, `model`, `rotations`, `transport`, `exit_ip` |
 | `call` | every smoke call | `seq`, `attempt`, `verdict` (`ok`, `wall`, `other`), `rc`, `seconds`, `rotations` |
 | `call.retry` | a non-quota failure is retried once | `seq`, `reason`, `settle_s` |

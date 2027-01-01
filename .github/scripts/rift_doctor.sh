@@ -34,6 +34,9 @@
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# RIFT (review round 2, F7): the doctor's own lines go to their own file, never
+# into the evidence of the last smoke run, unless a file is named explicitly.
+RIFT_EVENTS_FILE="${RIFT_EVENTS_FILE:-${RIFT_RUN_DIR:-/tmp/wazi-smoke}/doctor.jsonl}"
 # shellcheck source=rift_events.sh
 [ -f "$SCRIPT_DIR/rift_events.sh" ] && . "$SCRIPT_DIR/rift_events.sh"
 # shellcheck source=rift_patterns.sh
@@ -49,8 +52,10 @@ EGRESS_JSON="$HOME/.config/ai.wazicode.desktop/egress/egress.json"
 SERVICE_JSON="$HOME/.local/state/opencode/service.json"
 OC_BIN="${OC_BIN:-$HOME/.local/bin/opencode}"
 
-# Every check by name, as --only accepts it (a space or a hyphen between words).
-ALL_CHECKS="Xvfb engine patch staged-copy shims app service egress gateway probe"
+# Every check by name, as --only accepts it: lower case, a space or a hyphen
+# between words, on both sides (review round 2, F2: "--only Xvfb" selected nothing).
+ALL_CHECKS="xvfb engine patch staged-copy shims app service egress gateway probe"
+rift_norm() { printf '%s' "$1" | tr 'A-Z ' 'a-z-'; }
 usage_error() {  # usage_error <message>; exit 2
   echo "rift_doctor: $1" >&2
   echo "usage: rift_doctor.sh [--no-probe] [--only a,b,c] [--json] [--repair]" >&2
@@ -72,15 +77,18 @@ done
 
 if [ -n "$ONLY" ]; then
   IFS=',' read -r -a _wanted <<< "$ONLY"
+  _normalised=""
   for w in "${_wanted[@]}"; do
-    name="$(printf '%s' "$w" | tr ' ' '-')"
+    name="$(rift_norm "$w")"
     case " $ALL_CHECKS " in *" $name "*) ;; *) usage_error "--only: no check named '$w'" ;; esac
+    _normalised="${_normalised:+$_normalised,}$name"
   done
+  ONLY="$_normalised"
 fi
 
 RESULTS=()   # "name|status|detail|fix"
 FAILED=0
-WANTED() { [ -z "$ONLY" ] || case ",$ONLY," in *",${1// /-},"*) return 0 ;; *) return 1 ;; esac; }
+WANTED() { [ -z "$ONLY" ] || case ",$ONLY," in *",$(rift_norm "$1"),"*) return 0 ;; *) return 1 ;; esac; }
 
 record() {  # record <name> <ok|fail|skip> <detail> [fix]
   RESULTS+=("$1|$2|$3|${4:-}")
@@ -209,13 +217,14 @@ try:
 except OSError:
     sys.exit(1)
 a = s.get("active") or {}; b = s.get("buckets") or {}
-print("routing=%s autoRotate=%s transport=%s exit_ip=%s burned_exits=%d" % (
-    s.get("routing"), s.get("autoRotate"), a.get("transport") or "direct", a.get("ip") or "-",
-    sum(1 for x in b.values() if x.get("reason") == "quota")))
+print("routing=%s autoRotate=%s burned_exits=%d; transport=%s exit_ip=%s" % (
+    "on" if s.get("routing") else "off", "on" if s.get("autoRotate") else "off",
+    sum(1 for x in b.values() if x.get("reason") == "quota"),
+    a.get("transport") or "direct", a.get("ip") or "-"))
 ' "$EGRESS_JSON" 2>/dev/null)"
   if [ -z "$detail" ]; then
     record "egress" fail "egress.json unreadable at $EGRESS_JSON" "start the app once; it writes the file"
-  elif printf '%s' "$detail" | grep -q "routing=True"; then
+  elif printf '%s' "$detail" | grep -q "routing=on"; then
     record "egress" ok "$detail"
   else
     record "egress" fail "$detail" "routing is off; bash .github/scripts/start_wazi_app.sh bounce re-reads the app defaults"
@@ -294,9 +303,10 @@ else
   for row in "${RESULTS[@]}"; do
     IFS='|' read -r name status detail fix <<< "$row"
     case "$status" in
-      ok)   printf '[✓] %s: %s\n' "$name" "$detail" ;;
+      ok)   printf '[✓] %s: %s\n' "$name" "${detail%%; *}"; case "$detail" in *"; "*) printf '    %s\n' "${detail#*; }" ;; esac ;;
       skip) printf '[-] %s: %s\n' "$name" "$detail" ;;
-      *)    printf '[✗] %s: %s\n' "$name" "$detail"; [ -n "$fix" ] && printf '    fix: %s\n' "$fix" ;;
+      *)    printf '[✗] %s: %s\n' "$name" "${detail%%; *}"; case "$detail" in *"; "*) printf '    %s\n' "${detail#*; }" ;; esac
+            [ -n "$fix" ] && printf '    fix: %s\n' "$fix" ;;
     esac
   done
   if [ "$FAILED" -eq 0 ]; then

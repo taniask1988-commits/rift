@@ -361,8 +361,10 @@ do_start() {
     log "app already running; verifying egress and engine."
   else
     stop_app
-    launch_app || return 1
-    wait_for_service || return 1
+    # RIFT (review round 2, F3): every start ends in its file, also one that fails
+    # before any probe; the reason says where it stopped.
+    launch_app || { rift_emit_since start.failed "$t0" "passes=$WAZI_START_PASSES" "reason=launch"; return 1; }
+    wait_for_service || { rift_emit_since start.failed "$t0" "passes=$WAZI_START_PASSES" "reason=service"; return 1; }
   fi
   wait_for_egress_routing
   wait_for_gateway || true
@@ -380,7 +382,7 @@ do_start() {
     else
       log "engine probe failed (pass ${pass}); bouncing the app before retrying."
     fi
-    bounce || return 1
+    bounce || { rift_emit_since start.failed "$t0" "passes=$WAZI_START_PASSES" "reason=bounce"; return 1; }
     wait_for_gateway || true
     pass=$((pass+1))
   done
@@ -411,7 +413,12 @@ do_heal() {
       log "no rotation observed; bouncing anyway to re-bind the engine."
       rotated=0
     fi
-    bounce || return 1
+    # RIFT (review round 2, F3): a heal that fails inside its bounce still ends
+    # in the event log, with the bounce named as the reason and no verdict.
+    if ! bounce; then
+      rift_emit_since heal.failed "$t0" "probes=$probes" "exits=$exit_try" "verdict=0" "reason=bounce" "burned_exits=$(egress_burned_exits)"
+      return 1
+    fi
     wait_for_gateway || true
     try=1
     while :; do

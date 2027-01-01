@@ -103,5 +103,21 @@ echo "planted: wrong engine version"
 expect "exit" "$RC" "1"
 expect "names the engine" "$(printf '%s\n' "$OUT" | grep -c '✗] engine')" "1"
 
+# --only accepts every spelling of a check's name and runs what it names (review round 2, F2).
+cp "$T/fake-opencode" "$T/home/.local/bin/opencode"
+cp "$T/fake-opencode" "$T/wazi/app/wazicode-linux-x64/resources/opencode-cli"
+cp "$T/fake-opencode" "$T/home/.config/ai.wazicode.desktop/cli/3.0.0-x64/opencode-cli"
+run_doctor_full "$T/ev/7.jsonl" --no-probe --only Xvfb,"staged copy",ENGINE
+echo "--only with mixed spellings runs every check it names"
+expect "exit" "$RC" "0"
+expect "runs Xvfb" "$(printf '%s\n' "$OUT" | grep -c '\[.\] Xvfb:')" "1"
+expect "runs staged copy" "$(printf '%s\n' "$OUT" | grep -c '\[.\] staged copy:')" "1"
+expect "runs engine" "$(printf '%s\n' "$OUT" | grep -c '\[.\] engine:')" "1"
+expect "runs nothing else" "$(printf '%s\n' "$OUT" | grep -c '\[.\] ')" "3"
+run_doctor_full "$T/ev/8.jsonl" --no-probe --only xvfb
+expect "--only xvfb (lower case) runs the Xvfb check" "$(printf '%s\n' "$OUT" | grep -c '\[.\] Xvfb:')" "1"
+run_doctor_full "$T/ev/9.jsonl" --no-probe --only nope
+expect "--only with an unknown name exits 2" "$RC" "2"
+
 echo "=== $PASS expectations hold, $FAIL failed ==="
 [ "$FAIL" -eq 0 ]

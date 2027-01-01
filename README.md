@@ -38,7 +38,7 @@ engine and the egress, and orchestrates around it.
 >   copy.
 >
 > Each rule is checked on scripted fakes and in a model of the heal that visits every answer
-> sequence the budgets allow, and each check was made to fail on a planted defect (38 of them,
+> sequence the budgets allow, and each check was made to fail on a planted defect (42 of them,
 > kept under `verify/red/`). The numbers are in [docs/baseline.md](docs/baseline.md). The
 > plan for the later phases (bridge daemon, relay server, mobile app) is [BRIEF.md](BRIEF.md).
 

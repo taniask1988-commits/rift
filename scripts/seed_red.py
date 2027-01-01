@@ -245,6 +245,26 @@ DEFECTS = [
     printf 'call %3d: no answer for a non-quota reason; retrying once in %ss\\n' "$seq" "$WAZI_SMOKE_TRANSIENT_RETRY_S"
 '''),
     # phase 1: the doctor
+    dict(id="doctor-only-unnormalised", file=LIFECYCLE_DOCTOR, cmd=DOCTOR,
+         what="the doctor validates a check name in one spelling and dispatches on another, so --only Xvfb runs nothing and says all checks passed",
+         old='''WANTED() { [ -z "$ONLY" ] || case ",$ONLY," in *",$(rift_norm "$1"),"*) return 0 ;; *) return 1 ;; esac; }
+''',
+         new='''WANTED() { [ -z "$ONLY" ] || case ",$ONLY," in *",${1// /-},"*) return 0 ;; *) return 1 ;; esac; }  # SEEDED: not normalised
+'''),
+    dict(id="heal-no-failed-on-bounce", file=LIFECYCLE, cmd=HEAL,
+         what="a heal that fails inside its bounce never writes heal.failed",
+         old='''      rift_emit_since heal.failed "$t0" "probes=$probes" "exits=$exit_try" "verdict=0" "reason=bounce" "burned_exits=$(egress_burned_exits)"
+''',
+         new='''      :  # SEEDED: the heal ends in the log only when a probe ran
+'''),
+    dict(id="start-no-failed-on-service", file=LIFECYCLE, cmd=HEAL,
+         what="a start whose service never answers writes no start.failed",
+         old='''    wait_for_service || { rift_emit_since start.failed "$t0" "passes=$WAZI_START_PASSES" "reason=service"; return 1; }
+  fi
+''',
+         new='''    wait_for_service || return 1  # SEEDED: no start.failed before the passes
+  fi
+'''),
     dict(id="doctor-blind-staged-copy", file=LIFECYCLE_DOCTOR, cmd=DOCTOR,
          what="the doctor accepts any staged copy without comparing hashes",
          old='  a="$(sha "$staged")"; b="$(sha "$APP_CLI")"\n  if [ -n "$a" ] && [ "$a" = "$b" ]; then',

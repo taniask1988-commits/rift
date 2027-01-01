@@ -1,0 +1,9 @@
+DEBUG:[✓] Xvfb: running on :99
+[✓] engine: opencode v3.0.0 at /tmp/rift-doctor-test.IcNr02/home/.local/bin/opencode
+[✗] staged copy: sha256 f879cbe14ffe… differs from the patched CLI 5bbe99e188ba…
+    fix: rift_doctor.sh --repair re-stages the patched CLI
+rift doctor: 1 check(s) failed.
+DEBUG:/tmp/rift-doctor-test.IcNr02/ev/7.jsonl
+DEBUG:--no-probe
+DEBUG:--only
+DEBUG:Xvfb,staged copy,ENGINE2

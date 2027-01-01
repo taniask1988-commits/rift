@@ -172,7 +172,7 @@ OK=0; HEALED=0; FAILED=0
 CONSEC_FAILS=0
 STOPPED_REASON=""
 START_TS="$(date +%s)"
-rift_emit_egress run.begin "calls=$WAZI_SMOKE_CALLS" "model=$WAZI_SMOKE_MODEL" "rotations=$ROTS_START"
+rift_emit_egress run.begin "calls=$WAZI_SMOKE_CALLS" "model=$WAZI_SMOKE_MODEL"
 
 seq=1
 while [ "$seq" -le "$WAZI_SMOKE_CALLS" ]; do

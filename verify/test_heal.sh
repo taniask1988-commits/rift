@@ -278,6 +278,25 @@ expect "no timeout declared" "$(grep -c 'no new egress rotation observed' "$T/st
 expect "event rotation.observed" "$(grep -c '"event":"rotation.observed"' "$T/ours.jsonl")" "1"
 expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$T/ours.jsonl" >/dev/null 2>&1 && echo yes || echo no)" "yes"
 
+# S14: the bounce itself fails, because the engine's service never answers. The
+# heal must still end in the event log (review round 2, F3), and so must a start.
+kill "$HTTP_PID" 2>/dev/null; wait "$HTTP_PID" 2>/dev/null
+run_env "$OURS" "$T/ours.jsonl" ok; ours_rc=$?
+echo "S14 the bounce fails: the heal ends with heal.failed, reason bounce"
+expect "exit (ours)" "$ours_rc" "1"
+expect "event heal.failed reason" "$(event_field "$T/ours.jsonl" heal.failed reason)" "bounce"
+expect "event heal.failed verdict" "$(event_field "$T/ours.jsonl" heal.failed verdict)" "0"
+expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$T/ours.jsonl" >/dev/null 2>&1 && echo yes || echo no)" "yes"
+HEAL_ARGS=start run_env "$OURS" "$T/start.jsonl" ok; ours_rc=$?
+echo "S14b the service never answers: the start ends with start.failed, reason service"
+expect "exit (ours)" "$ours_rc" "1"
+expect "event start.failed reason" "$(event_field "$T/start.jsonl" start.failed reason)" "service"
+expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$T/start.jsonl" >/dev/null 2>&1 && echo yes || echo no)" "yes"
+python3 -m http.server "$FAKE_PORT" --bind 127.0.0.1 >/dev/null 2>&1 &
+HTTP_PID=$!
+sleep 1
+run_env "$OURS" "$T/warm2.jsonl" ok >/dev/null 2>&1
+
 # S8: events never leak a gateway URL or password.
 echo "S8 events carry no credential"
 run_env "$OURS" "$T/ours.jsonl" other ok >/dev/null 2>&1

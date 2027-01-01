@@ -266,12 +266,13 @@ What the timings show:
 
 | Check | Runs | Expectations / cases | Seeded defects that make it fail |
 |---|---|---|---|
-| `verify/test_heal.sh` | the real `start_wazi_app.sh` and the unmodified upstream template on a fake machine | 71 | 8 |
-| `verify/test_smoke_harness.sh` | the real `wazi_quota_smoke.sh` on the fake machine | 36 | 4 |
-| `verify/test_patterns.sh` | the pattern table, the real wall text from a receipt, every consumer | 34 | 5 |
-| `verify/test_doctor.sh` | `rift doctor` on planted faults | 14 | 1 |
-| `scripts/test_events_evidence.py` | the events validator | 24 tests | 4 |
-| `verify/properties_evidence.py` | the evidence verifier's model, exhaustive | 27,864 states | 7 |
+| `verify/test_heal.sh` | the real `start_wazi_app.sh` and the unmodified upstream template on a fake machine | 78 | 11 |
+| `verify/test_smoke_harness.sh` | the real `wazi_quota_smoke.sh` on the fake machine | 42 | 5 |
+| `verify/test_patterns.sh` | the pattern table, the real wall text from a receipt, every consumer | 42 | 6 |
+| `verify/test_doctor.sh` | `rift doctor` on planted faults and on `--only` spellings | 30 | 3 |
+| `scripts/test_events_evidence.py` | the events validator | 29 tests | 6 |
+| `verify/heal_model.py` | the heal as a model: every answer sequence up to nine probes against every rotation pattern up to three exits, exhaustive | 413,336 runs | 5 |
+| `verify/properties_evidence.py` | the evidence verifier's model, exhaustive | 27,864 states | 8 |
 
 Every seeded defect is planted in a throwaway copy of one file and the failing output is
 kept under `verify/red/`; `python3 -I scripts/seed_red.py` re-creates all of them and
@@ -314,6 +315,7 @@ two outputs with labels removed; its verdict and the gap it named are in
   the pattern table, checked by `test_patterns.sh`, not by a live run.
 - A cold-start receipt on a release tag, until the `phase-1` tag's workflow run; the
   sandbox numbers above are the only ones so far.
-- The doctor critic's round was not fully blind (the critic could tell which output was
-  ours from its text); a second round with the names replaced is the next step.
+- The doctor critic's second round was blind as to our output but not as to the reference,
+  whose every line names its own tool; the gap it named (the egress line's width) was
+  fixed after it.
 
