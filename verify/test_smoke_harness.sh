@@ -47,6 +47,7 @@ JSON
         WAZI_SMOKE_TRANSIENT_RETRY_S="${WAZI_SMOKE_TRANSIENT_RETRY_S:-0}" \
         ${WAZI_SMOKE_MAX_FAILS:+"WAZI_SMOKE_MAX_FAILS=$WAZI_SMOKE_MAX_FAILS"} \
         ${RIFT_SMOKE_LOCK_DIR:+"RIFT_SMOKE_LOCK_DIR=$RIFT_SMOKE_LOCK_DIR"} \
+        ${WAZI_SMOKE_HEAL_TRIES:+"WAZI_SMOKE_HEAL_TRIES=$WAZI_SMOKE_HEAL_TRIES"} \
         bash "$SMOKE" 2>&1)"
   RC=$?
   if [ "$VERBOSE" -eq 1 ]; then printf '%s\n' "$OUT" | sed 's/^/    | /'; fi
@@ -160,6 +161,23 @@ expect "every call still answered" "$(summary_value calls_answered)" "5/5"
 expect "summary says the events are incomplete" "$(summary_value events_complete | cut -c1-2)" "no"
 expect "verdict is FAIL and says why" "$(printf '%s\n' "$OUT" | grep -c 'VERDICT: FAIL — every call answered, but the event log')" "1"
 rmdir "$RUN/events.jsonl"
+
+echo "H8 a second heal for the same call (GitHub run 53129260847)"
+# call 1 walls; heal 1 verifies; the retry walls again; heal 2 verifies; the retry answers;
+# calls 2-5 answer. Verdicts in order: call, probe, call, probe, call, 4 calls.
+run_smoke wall ok wall ok ok ok ok ok ok; rc=$RC
+expect "exit" "$rc" "0"
+expect "calls_healed_after_rotation" "$(summary_value calls_healed_after_rotation)" "1"
+expect "one call.retry with reason heal" "$(grep -c '"event":"call.retry","seq":1,"reason":"heal"' "$EVENTS")" "1"
+expect "two heals for call 1" "$(grep -c '"event":"heal.begin"' "$EVENTS")" "2"
+expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$EVENTS" >/dev/null 2>&1 && echo yes || echo no)" "yes"
+
+echo "H9 the heal budget: a call is failed after two heals, then the stop rule ends the run"
+WAZI_SMOKE_HEAL_TRIES=2 run_smoke wall wall wall wall wall wall wall wall wall wall wall wall wall wall wall wall wall wall; rc=$RC
+expect "exit" "$rc" "1"
+expect "calls_failed" "$(summary_value calls_failed)" "3"
+expect "two heals per failed call" "$(grep -c '"event":"heal.begin"' "$EVENTS")" "6"
+expect "stopped_early" "$(printf '%s\n' "$OUT" | grep -c '^stopped_early: yes')" "1"
 
 echo "=== $PASS expectations hold, $FAIL failed ==="
 [ "$FAIL" -eq 0 ]

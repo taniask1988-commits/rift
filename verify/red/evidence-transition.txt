@@ -1,4 +1,4 @@
-# red run for evidence-transition, seeded by scripts/seed_red.py from 1e649d9
+# red run for evidence-transition, seeded by scripts/seed_red.py from bb89cb7
 # defect: PASS is returned with no reason at all
 # file: scripts/smoke_evidence.py
 # command (in a git-archive copy): python3 -I verify/properties_evidence.py

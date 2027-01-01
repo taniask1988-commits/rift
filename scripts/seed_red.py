@@ -214,6 +214,12 @@ DEFECTS = [
          new='''    echo "::error:: another smoke run is active on this machine (pid $(cut -d' ' -f1 "$LOCK_DIR/pid"), folder $(cut -d' ' -f2- "$LOCK_DIR/pid")); two runs would drive one app." >&2
     :  # SEEDED: refuses in words only
 '''),
+    dict(id="harness-one-heal-per-call", file=SMOKE_SH, cmd=HARNESS,
+         what="a call gets one heal only, so a call whose first heal finds no working exit is failed although a second heal would",
+         old='''WAZI_SMOKE_HEAL_TRIES="${WAZI_SMOKE_HEAL_TRIES:-2}"
+''',
+         new='''WAZI_SMOKE_HEAL_TRIES="${WAZI_SMOKE_HEAL_TRIES:-1}"  # SEEDED
+'''),
     dict(id="harness-events-incomplete", file=SMOKE_SH, cmd=HARNESS,
          what="a run whose event log is incomplete still says PASS",
          old='''[ "${EVENTS_BEGINS:-0}" -ge 1 ] && [ "${EVENTS_SUMMARIES:-0}" -ge 1 ] && EVENTS_COMPLETE=yes

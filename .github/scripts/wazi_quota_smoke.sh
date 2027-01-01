@@ -62,6 +62,10 @@ CALL_TIMEOUT="${WAZI_SMOKE_CALL_TIMEOUT:-180}"
 # failures in a row instead of grinding on for hours (phase-0 findings F2, F6).
 WAZI_SMOKE_TRANSIENT_RETRY_S="${WAZI_SMOKE_TRANSIENT_RETRY_S:-5}"
 WAZI_SMOKE_MAX_FAILS="${WAZI_SMOKE_MAX_FAILS:-3}"
+# RIFT (GitHub run 53129260847): a call gets up to WAZI_SMOKE_HEAL_TRIES heals before
+# it is failed. A heal that ends on walled exits means the pool was burned at that
+# moment; in that run the next heal, minutes later, found a fresh exit.
+WAZI_SMOKE_HEAL_TRIES="${WAZI_SMOKE_HEAL_TRIES:-2}"
 
 EGRESS_JSON="$HOME/.config/ai.wazicode.desktop/egress/egress.json"
 
@@ -186,16 +190,25 @@ while [ "$seq" -le "$WAZI_SMOKE_CALLS" ]; do
   if [ "$verdict" -eq 2 ]; then
     printf 'call %3d/%d: free-tier window hit — app self-heal engaged\n' "$seq" "$WAZI_SMOKE_CALLS"
     rift_emit_egress wall.hit "seq=$seq"
-    if heal_via_app; then
-      # Retry the SAME call after the heal (fresh exit re-bound).
-      verdict=0; call_llm "$seq" || verdict=$?
-      if [ "$verdict" -eq 0 ]; then
-        HEALED=$((HEALED+1))
-        printf 'call %3d/%d: healed (fresh exit)\n' "$seq" "$WAZI_SMOKE_CALLS"
-        seq=$((seq+1))
-        continue
+    heal_try=1
+    while [ "$heal_try" -le "$WAZI_SMOKE_HEAL_TRIES" ]; do
+      if heal_via_app; then
+        # Retry the SAME call after the heal (fresh exit re-bound).
+        verdict=0; call_llm "$seq" || verdict=$?
+        if [ "$verdict" -eq 0 ]; then
+          HEALED=$((HEALED+1))
+          printf 'call %3d/%d: healed (fresh exit)\n' "$seq" "$WAZI_SMOKE_CALLS"
+          seq=$((seq+1))
+          continue 2
+        fi
+        [ "$verdict" -eq 2 ] || break
       fi
-    fi
+      heal_try=$((heal_try+1))
+      if [ "$heal_try" -le "$WAZI_SMOKE_HEAL_TRIES" ]; then
+        printf 'call %3d/%d: heal %d did not recover a working exit; healing again\n' "$seq" "$WAZI_SMOKE_CALLS" "$((heal_try-1))"
+        rift_emit call.retry "seq=$seq" "reason=heal" "settle_s=0"
+      fi
+    done
   fi
   FAILED=$((FAILED+1))
   CONSEC_FAILS=$((CONSEC_FAILS+1))
