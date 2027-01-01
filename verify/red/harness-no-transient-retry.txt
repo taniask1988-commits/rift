@@ -1,4 +1,4 @@
-# red run for harness-no-transient-retry, seeded by scripts/seed_red.py from f6f86f8
+# red run for harness-no-transient-retry, seeded by scripts/seed_red.py from bbcc084
 # defect: a non-quota failure is not retried (phase-0 finding F2)
 # file: .github/scripts/wazi_quota_smoke.sh
 # command (in a git-archive copy): bash verify/test_smoke_harness.sh
@@ -15,6 +15,7 @@ H3 transient failure is retried once (finding F2)
   FAIL retry line printed once: got '0', want '1'
 H4 stop rule: three failures in a row stop the run (finding F6)
   FAIL engine runs (3 calls, 3 retries): got '3', want '6'
-H5 lock: a live run holds the folder
+H5 lock: a live run holds the app, from another folder
 H6 archive: an older run's evidence is moved aside first (finding F5)
-=== 30 expectations hold, 6 failed ===
+H7 events blocked: the run cannot write its event log, so it is not PASS
+=== 36 expectations hold, 6 failed ===

@@ -1,18 +1,23 @@
-# red run for events-exits-mismatch, seeded by scripts/seed_red.py from f6f86f8
+# red run for events-exits-mismatch, seeded by scripts/seed_red.py from bbcc084
 # defect: the validator accepts an exits count that disagrees with the bounces logged
 # file: scripts/events_evidence.py
 # command (in a git-archive copy): python3 -I scripts/test_events_evidence.py
 # exit: 1
 FAIL events-exits-mismatch (exit 1): FAIL: test_exits_that_disagree_with_the_bounces_are_refused (__main__.PlantedCase.test_exits_that_disagree_with_the_bounces_are_refused)
 
-  live: 4 heal(s), problems=[]
+  live: 2 heal(s), problems=[]
 test_a_second_exit_passes_and_is_read_back (__main__.Control.test_a_second_exit_passes_and_is_read_back)
 Finding F7: the first exit is walled, the heal rotates again and verifies. ... ok
 test_empty_file_passes_with_no_heals (__main__.Control.test_empty_file_passes_with_no_heals) ... ok
 test_every_schema_event_validates (__main__.Control.test_every_schema_event_validates) ... ok
 test_good_file_passes_and_reads_the_heal (__main__.Control.test_good_file_passes_and_reads_the_heal) ... ok
 test_cli_exit_codes (__main__.HonestLimit.test_cli_exit_codes) ... ok
+test_cli_refuses_an_empty_file (__main__.HonestLimit.test_cli_refuses_an_empty_file) ... ok
 test_missing_file_exits_2 (__main__.HonestLimit.test_missing_file_exits_2) ... ok
+test_a_run_without_its_begin_is_refused (__main__.PlantedCase.test_a_run_without_its_begin_is_refused) ... ok
+test_a_summary_that_claims_a_heal_the_calls_do_not_show_is_refused (__main__.PlantedCase.test_a_summary_that_claims_a_heal_the_calls_do_not_show_is_refused) ... ok
+test_a_summary_that_ignores_a_failed_call_is_refused (__main__.PlantedCase.test_a_summary_that_ignores_a_failed_call_is_refused) ... ok
+test_attempted_that_disagrees_with_the_calls_is_refused (__main__.PlantedCase.test_attempted_that_disagrees_with_the_calls_is_refused) ... ok
 test_credential_in_a_value_is_refused (__main__.PlantedCase.test_credential_in_a_value_is_refused) ... ok
 test_end_without_begin_is_refused (__main__.PlantedCase.test_end_without_begin_is_refused) ... ok
 test_exhausted_event_at_or_over_the_budget_is_refused (__main__.PlantedCase.test_exhausted_event_at_or_over_the_budget_is_refused) ... ok
@@ -36,11 +41,11 @@ test_live_events_file_when_present (__main__.RealEvents.test_live_events_file_wh
 FAIL: test_exits_that_disagree_with_the_bounces_are_refused (__main__.PlantedCase.test_exits_that_disagree_with_the_bounces_are_refused)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/red-events-exits-mismatch-10yjo9jn/scripts/test_events_evidence.py", line 195, in test_exits_that_disagree_with_the_bounces_are_refused
+  File "/tmp/red-events-exits-mismatch-ge_xcfef/scripts/test_events_evidence.py", line 196, in test_exits_that_disagree_with_the_bounces_are_refused
     self.assertTrue(any("says exits=1 but 2 bounce(s)" in p for p in problems), problems)
 AssertionError: False is not true : []
 
 ----------------------------------------------------------------------
-Ran 24 tests in 0.108s
+Ran 29 tests in 0.149s
 
 FAILED (failures=1)
