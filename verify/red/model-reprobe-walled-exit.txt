@@ -1,0 +1,13 @@
+# red run for model-reprobe-walled-exit, seeded by scripts/seed_red.py from 4b38a5a
+# defect: the modelled heal retries a probe on an exit that answered with the wall
+# file: verify/heal_model.py
+# command (in a git-archive copy): python3 -I verify/heal_model.py
+# exit: 1
+FAIL model-reprobe-walled-exit (exit 1): FAIL a probe on a walled exit is followed by another probe: 187140 run(s); first on answers=['wall'] rotations=[True]
+model runs visited: 413336 (every answer sequence up to 9 probes, every rotation pattern up to 3 exits)
+FAIL a probe on a walled exit is followed by another probe: 187140 run(s); first on answers=['wall'] rotations=[True]
+FAIL gave up with a probe budget left on the last exit: 187188 run(s); first on answers=[] rotations=[True]
+FAIL scenario S2 first probe fails empty, second answers: model exit 1, the script's 0
+FAIL scenario S3 two probes fail, third answers: model exit 1, the script's 0
+FAIL scenario S6 rotation timeout, then a retried probe: model exit 1, the script's 0
+FAIL: 3 propert(ies) violated

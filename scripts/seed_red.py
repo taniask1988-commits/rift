@@ -81,10 +81,18 @@ DEFECTS = [
          new="""            if verdict != "other" or try_no > probe_tries:  # SEEDED: one probe too many
 """),
     dict(id="model-gives-up-on-wall", file=HEAL_MODEL, cmd=MODEL,
-         what="the modelled heal gives up on a walled exit although a rotation was observed and exits remain",
+         what="the modelled heal moves to the next exit although no rotation was observed",
          old="""        if verdict == "wall" and rotated and exit_try < max_exits:
 """,
          new="""        if verdict == "wall" and exit_try < max_exits:  # SEEDED: a rotation is ignored
+"""),
+    dict(id="model-ignores-rotation", file=HEAL_MODEL, cmd=MODEL,
+         what="the modelled heal gives up on a walled exit although a rotation was observed and exits remain",
+         old="""        if verdict == "wall" and rotated and exit_try < max_exits:
+""",
+         new="""        if False:  # SEEDED: a walled exit always ends the heal
+            pass
+        if verdict == "wall" and rotated and exit_try < max_exits:
 """),
     dict(id="model-false-verified", file=HEAL_MODEL, cmd=MODEL,
          what="the modelled heal reports verified on any answer but other",

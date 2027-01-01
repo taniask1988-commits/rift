@@ -28,7 +28,8 @@ On every run it checks:
                budget of the last exit was used; exit 1 with verdict `wall`
                means no rotation was observed for that exit, or the exits
                were used up
-  exhausted    every exit given up has its exhausted record, and only those
+  exhausted    every exit given up has its exhausted record and only those; an
+               exit is given up only after a rotation was observed for it
 
 And it checks that the model is the script's: the scripted scenarios of
 verify/test_heal.sh (their verdicts, their rotations and what the real script
@@ -124,6 +125,10 @@ def check(verdicts: list[str], rotations: list[bool], probe_tries: int = PROBE_T
 
     if len(exhausted) != len(bounces) - 1:
         problems.append("an exit given up without its exhausted record, or a record for none")
+    for t in exhausted:
+        bounce_index = trace.index(("bounce", t[1]))
+        if not trace[bounce_index - 1][1]:
+            problems.append("an exit was given up although no rotation was observed for it")
     return problems
 
 
