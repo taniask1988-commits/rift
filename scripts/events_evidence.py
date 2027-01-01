@@ -12,6 +12,9 @@ heal duration in a report is read from the events rather than derived:
   - each heal that begins ends exactly once, `probes` on the ending event
     equals the number of heal probes between its bounds, `heal.verified` is
     written only when the last of those probes answered, and `seconds` agrees
+    with the timestamps; `exits` equals the bounces, a probe on a walled exit
+    is followed by a new rotation before any further probe, and every given-up
+    exit has its heal.exhausted event (below the budget, after a wall probe)
     with the timestamps to within half a second;
   - a `run.summary` adds up (ok + healed + failed == attempted).
 
@@ -46,6 +49,7 @@ SCHEMA: dict[str, dict[str, str]] = {
     "heal.begin": {"rotations": "int", "transport": "str", "exit_ip": "str"},
     "heal.verified": {"probes": "int", "seconds": "num", "rotations": "int", "transport": "str", "exit_ip": "str"},
     "heal.failed": {"probes": "int", "verdict": "int", "seconds": "num", "rotations": "int", "transport": "str", "exit_ip": "str"},
+    "heal.exhausted": {"exits": "int", "max_exits": "int", "probes": "int", "rotations": "int", "transport": "str", "exit_ip": "str"},
     "run.begin": {"calls": "int", "model": "str", "rotations": "int", "transport": "str", "exit_ip": "str"},
     "call": {"seq": "int", "attempt": "int", "verdict": "str", "rc": "int", "seconds": "num", "rotations": "int"},
     "call.retry": {"seq": "int", "reason": "str", "settle_s": "int"},
@@ -61,7 +65,10 @@ SCHEMA: dict[str, dict[str, str]] = {
     "doctor.summary": {"failed": "int", "checks": "int"},
 }
 # Optional fields: present only on some occurrences.
-OPTIONAL: dict[str, dict[str, str]] = {"probe": {"out_bytes": "int", "try": "int"}}
+OPTIONAL: dict[str, dict[str, str]] = {
+    "probe": {"out_bytes": "int", "try": "int"},
+    "heal.verified": {"exits": "int"}, "heal.failed": {"exits": "int"},
+}
 CREDENTIAL_RE = re.compile(r"://[^\s/@:]+:[^\s/@]+@|ghp_[A-Za-z0-9]{20,}|github_pat_|-----BEGIN")
 HEAL_ENDS = ("heal.verified", "heal.failed")
 
@@ -123,19 +130,38 @@ def load(path: Path) -> tuple[list[dict], list[str]]:
 
 
 def heals(events: list[dict]) -> tuple[list[dict], list[str]]:
-    """Walk the events and recompute each heal: its probes, its end, its seconds."""
+    """Walk the events and recompute each heal: its probes, its exits, its end, its seconds."""
     found: list[dict] = []
     problems: list[str] = []
     open_begin: dict | None = None
     probes: list[dict] = []
+    bounces = 0          # bounce.begin events since the heal began
+    rotated_since_wall = True   # a rotation was observed since the last wall probe
+    exhausted: list[dict] = []
     for ev in events:
         name = ev.get("event")
         if name == "heal.begin":
             if open_begin is not None:
                 problems.append("a heal.begin follows an unfinished heal.begin")
             open_begin, probes = ev, []
+            bounces, rotated_since_wall, exhausted = 0, True, []
+        elif open_begin is not None and name == "bounce.begin":
+            bounces += 1
+        elif open_begin is not None and name == "rotation.observed":
+            rotated_since_wall = True
         elif name == "probe" and ev.get("phase") == "heal" and open_begin is not None:
+            if probes and probes[-1].get("verdict") == "wall" and not rotated_since_wall:
+                problems.append("a heal probe on a walled exit is followed by another probe without a new rotation")
+            rotated_since_wall = False
             probes.append(ev)
+        elif open_begin is not None and name == "heal.exhausted":
+            exhausted.append(ev)
+            if not (isinstance(ev.get("exits"), int) and isinstance(ev.get("max_exits"), int) and ev["exits"] < ev["max_exits"]):
+                problems.append(f"heal.exhausted with exits={ev.get('exits')} max_exits={ev.get('max_exits')}: not below the budget")
+            if ev.get("exits") != bounces:
+                problems.append(f"heal.exhausted says exits={ev.get('exits')} after {bounces} bounce(s)")
+            if not probes or probes[-1].get("verdict") != "wall":
+                problems.append("heal.exhausted without a last heal probe on the wall")
         elif name in HEAL_ENDS:
             if open_begin is None:
                 problems.append(f"{name} without a heal.begin")
@@ -146,9 +172,14 @@ def heals(events: list[dict]) -> tuple[list[dict], list[str]]:
             record = {
                 "begin_ts": begin_ts, "end": name, "seconds": ev.get("seconds"),
                 "probes": ev.get("probes"), "probe_verdicts": verdicts,
+                "exits": ev.get("exits", bounces), "bounces": bounces,
                 "exit_ip": ev.get("exit_ip"), "transport": ev.get("transport"),
             }
             found.append(record)
+            if "exits" in ev and ev["exits"] != bounces:
+                problems.append(f"{name} says exits={ev['exits']} but {bounces} bounce(s) were logged")
+            if len(exhausted) != max(bounces - 1, 0):
+                problems.append(f"{name} with {bounces} bounce(s) but {len(exhausted)} heal.exhausted event(s) for {max(bounces - 1, 0)} given-up exit(s)")
             if ev.get("probes") != len(probes):
                 problems.append(f"{name} says probes={ev.get('probes')} but {len(probes)} heal probe(s) were logged")
             if name == "heal.verified" and (not probes or verdicts[-1] != "ok"):
@@ -192,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"events": str(args.events), "heals": found, "problems": problems}, indent=2))
     else:
         for h in found:
-            print(f"heal: {h['end']} in {h['seconds']}s, probes={h['probes']} {h['probe_verdicts']}, exit {h['exit_ip']} ({h['transport']})")
+            print(f"heal: {h['end']} in {h['seconds']}s, exits={h['exits']}, probes={h['probes']} {h['probe_verdicts']}, exit {h['exit_ip']} ({h['transport']})")
         for p in problems:
             print(f"  - {p}")
         print(f"EVENTS VERDICT: {'PASS' if not problems else 'FAIL'} ({len(found)} heal(s))")

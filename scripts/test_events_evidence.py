@@ -56,6 +56,21 @@ def good_file() -> list[dict]:
     ]
 
 
+def two_exit_file() -> list[dict]:
+    """A heal whose first exit answers with the wall; the second one answers."""
+    return [
+        ev(1_000, "heal.begin", rotations=0, transport="direct", exit_ip="-"),
+        ev(6_000, "rotation.observed", **{"from": 0}, to=1, waited_s=5, transport="fake", exit_ip="203.0.113.1"),
+        ev(6_100, "bounce.begin"), ev(14_000, "bounce.done", seconds=7.9),
+        ev(15_000, "probe", phase="heal", verdict="wall", rc=1, seconds=0.3),
+        ev(15_100, "heal.exhausted", exits=1, max_exits=3, probes=1, rotations=1, transport="fake", exit_ip="203.0.113.1"),
+        ev(25_000, "rotation.observed", **{"from": 1}, to=2, waited_s=9, transport="fake", exit_ip="203.0.113.9"),
+        ev(25_100, "bounce.begin"), ev(33_000, "bounce.done", seconds=7.9),
+        ev(33_500, "probe", phase="heal", verdict="ok", rc=0, seconds=0.4),
+        ev(33_600, "heal.verified", probes=2, exits=2, seconds=32.6, rotations=2, transport="fake", exit_ip="203.0.113.9"),
+    ]
+
+
 def write(folder: Path, events: list[dict]) -> Path:
     path = folder / "events.jsonl"
     path.write_text("".join(json.dumps(e) + "\n" for e in events))
@@ -79,6 +94,15 @@ class Control(unittest.TestCase):
             problems, heals = ee.recount(write(Path(tmp), []))
         self.assertEqual((problems, heals), ([], []))
 
+    def test_a_second_exit_passes_and_is_read_back(self):
+        """Finding F7: the first exit is walled, the heal rotates again and verifies."""
+        with tempfile.TemporaryDirectory() as tmp:
+            problems, heals = ee.recount(write(Path(tmp), two_exit_file()))
+        self.assertEqual(problems, [])
+        self.assertEqual(len(heals), 1)
+        self.assertEqual((heals[0]["end"], heals[0]["exits"], heals[0]["probes"]), ("heal.verified", 2, 2))
+        self.assertEqual(heals[0]["probe_verdicts"], ["wall", "ok"])
+
     def test_every_schema_event_validates(self):
         # one well-formed instance of every event name in the schema
         sample = [
@@ -92,7 +116,8 @@ class Control(unittest.TestCase):
             ev(1, "rotation.timeout", waited_s=1, transport="t", exit_ip="i"), ev(1, "bounce.begin"),
             ev(1, "bounce.done", seconds=1.0),
             ev(1, "heal.begin", rotations=0, transport="t", exit_ip="i"),
-            ev(1, "heal.verified", probes=1, seconds=0.0, rotations=0, transport="t", exit_ip="i"),
+            ev(1, "heal.exhausted", exits=1, max_exits=3, probes=1, rotations=1, transport="t", exit_ip="i"),
+            ev(1, "heal.verified", probes=2, exits=2, seconds=0.0, rotations=0, transport="t", exit_ip="i"),
             ev(1, "run.begin", calls=1, model="m", rotations=0, transport="t", exit_ip="i"),
             ev(1, "call", seq=1, attempt=1, verdict="ok", rc=0, seconds=1.0, rotations=0),
             ev(1, "call.retry", seq=1, reason="other", settle_s=5),
@@ -153,6 +178,35 @@ class PlantedCase(unittest.TestCase):
             evts[-3]["event"] = "heal.failed"; evts[-3]["verdict"] = 3
         problems = self.planted(m)
         self.assertTrue(any("heal.failed although" in p for p in problems), problems)
+
+    def test_wall_probe_followed_by_a_probe_without_a_rotation_is_refused(self):
+        def m(evts):
+            evts[:] = two_exit_file()
+            rotations = [e for e in evts if e["event"] == "rotation.observed"]
+            evts.remove(rotations[-1])       # the second rotation never happened
+        problems = self.planted(m)
+        self.assertTrue(any("without a new rotation" in p for p in problems), problems)
+
+    def test_exits_that_disagree_with_the_bounces_are_refused(self):
+        def m(evts):
+            evts[:] = two_exit_file()
+            evts[-1]["exits"] = 1            # says one exit, bounced twice
+        problems = self.planted(m)
+        self.assertTrue(any("says exits=1 but 2 bounce(s)" in p for p in problems), problems)
+
+    def test_exhausted_event_at_or_over_the_budget_is_refused(self):
+        def m(evts):
+            evts[:] = two_exit_file()
+            next(e for e in evts if e["event"] == "heal.exhausted")["exits"] = 3   # not below the budget
+        problems = self.planted(m)
+        self.assertTrue(any("not below the budget" in p for p in problems), problems)
+
+    def test_verified_after_a_wall_probe_without_its_exhausted_event_is_refused(self):
+        def m(evts):
+            evts[:] = two_exit_file()
+            evts.remove(next(e for e in evts if e["event"] == "heal.exhausted"))   # given up silently
+        problems = self.planted(m)
+        self.assertTrue(any("heal.exhausted event(s) for" in p for p in problems), problems)
 
     def test_unknown_event_is_refused(self):
         def m(evts):

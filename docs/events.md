@@ -39,8 +39,9 @@ only.
 | `bounce.begin` | before the app is stopped | — |
 | `bounce.done` | after service and egress are back | `seconds` |
 | `heal.begin` | `heal` mode starts | `rotations`, `transport`, `exit_ip` |
-| `heal.verified` | a probe answered after the bounce | `probes`, `seconds`, `rotations`, `transport`, `exit_ip` |
-| `heal.failed` | the probe budget ran out, or the exit is burned | `probes`, `verdict`, `seconds`, `rotations`, `transport`, `exit_ip` |
+| `heal.verified` | a probe answered after a bounce | `probes`, `exits`, `seconds`, `rotations`, `transport`, `exit_ip` |
+| `heal.exhausted` | the exit a rotation landed on already answers with the wall; the heal moves to the next rotation | `exits` (1-based count of exits tried), `max_exits`, `probes`, `rotations`, `transport`, `exit_ip` |
+| `heal.failed` | the probe budget ran out per exit, every exit was at the wall, or there was no rotation to move to | `probes`, `exits`, `verdict`, `seconds`, `rotations`, `transport`, `exit_ip` |
 | `run.begin` | the smoke starts | `calls`, `model`, `rotations`, `transport`, `exit_ip` |
 | `call` | every smoke call | `seq`, `attempt`, `verdict` (`ok`, `wall`, `other`), `rc`, `seconds`, `rotations` |
 | `call.retry` | a non-quota failure is retried once | `seq`, `reason`, `settle_s` |
@@ -61,6 +62,16 @@ A heal starts at `heal.begin` and ends at `heal.verified` or `heal.failed`;
 `probe` events with `phase=heal` show each try: a first probe with
 `verdict=other` and `out_bytes=0` followed by one with `verdict=ok` is the
 phase-0 finding F1, healed by the retry.
+
+A heal can try more than one exit. `heal.exhausted` says the exit a rotation
+landed on already answered with the wall (`verdict=wall`); the heal then waits
+for the next rotation, bounces again and probes again. `exits` on
+`heal.verified` and `heal.failed` is the number of exits tried, which is also
+the number of `bounce.begin` events in the heal. This is finding F7 (GitHub
+run 53088972289, call 40): WARP egress IPs are shared, so a fresh exit can be
+used up already, and the next rotation is fine. The exit IP the app reports
+is logged but never used to decide anything, because it changes within one
+rotation (MASQUE and WireGuard, IPv4 and IPv6).
 
 ## Validation
 

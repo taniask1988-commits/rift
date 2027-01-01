@@ -14,6 +14,11 @@
 # and event names are fixed tokens from docs/events.md, never free text.
 #
 # Env: RIFT_EVENTS_FILE (default ${RIFT_RUN_DIR:-/tmp/wazi-smoke}/events.jsonl).
+#
+# A line is stamped when it is written, after its arguments were expanded. An
+# argument that runs a program therefore makes the stamp late. Scripts that
+# have egress_rotations/egress_transport/egress_exit_ip use rift_emit_egress
+# and rift_emit_since, which read those fields first and stamp last.
 
 RIFT_RUN_DIR="${RIFT_RUN_DIR:-/tmp/wazi-smoke}"
 RIFT_EVENTS_FILE="${RIFT_EVENTS_FILE:-$RIFT_RUN_DIR/events.jsonl}"
@@ -36,7 +41,32 @@ rift_emit() {
     fi
   done
   printf '%s}\n' "$json" >> "$RIFT_EVENTS_FILE" 2>/dev/null || true
+  RIFT_LAST_TS="$ts"
 }
 
-# Seconds between two millisecond timestamps, to one decimal.
-rift_ms_diff_s() { python3 -c 'import sys; print(round((int(sys.argv[2]) - int(sys.argv[1])) / 1000, 1))' "$1" "$2" 2>/dev/null || echo 0; }
+# Seconds between two millisecond timestamps, to one decimal, in shell only:
+# no program is started between the two stamps and the line that carries them.
+rift_ms_diff_s() {
+  local ms=$(( $2 - $1 ))
+  [ "$ms" -lt 0 ] && ms=0
+  printf '%d.%d' $(( ms / 1000 )) $(( (ms % 1000) / 100 ))
+}
+
+# rift_emit_egress <event> [key=value ...]
+#   rift_emit plus rotations, transport and exit_ip, read BEFORE the stamp.
+rift_emit_egress() {
+  local event="$1"; shift
+  local rotations transport exit_ip
+  rotations="$(egress_rotations)"; transport="$(egress_transport)"; exit_ip="$(egress_exit_ip)"
+  rift_emit "$event" "$@" "rotations=$rotations" "transport=$transport" "exit_ip=$exit_ip"
+}
+
+# rift_emit_since <event> <start-ms> [key=value ...]
+#   rift_emit_egress plus seconds= from <start-ms> to this line's own stamp.
+rift_emit_since() {
+  local event="$1" start="$2"; shift 2
+  local rotations transport exit_ip now
+  rotations="$(egress_rotations)"; transport="$(egress_transport)"; exit_ip="$(egress_exit_ip)"
+  now="$(date +%s%3N)"
+  rift_emit "$event" "$@" "seconds=$(rift_ms_diff_s "$start" "$now")" "rotations=$rotations" "transport=$transport" "exit_ip=$exit_ip"
+}

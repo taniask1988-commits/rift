@@ -33,6 +33,7 @@ VERIFIER = "scripts/smoke_evidence.py"
 LIFECYCLE = ".github/scripts/start_wazi_app.sh"
 PATTERN_TABLE = ".github/scripts/rift_patterns.sh"
 EVENTS_VALIDATOR = "scripts/events_evidence.py"
+EVENTS_SH = ".github/scripts/rift_events.sh"
 LIFECYCLE_DOCTOR = ".github/scripts/rift_doctor.sh"
 
 # id, file, what the defect is, old text, new text, check command
@@ -76,6 +77,28 @@ DEFECTS = [
          new='''    verdict=0; probe_engine heal "$try" || verdict=$?
     if [ "$verdict" -ne 2 ]; then  # SEEDED: a failed probe counts as verified
       log "heal verified; $(egress_summary)"'''),
+    dict(id="heal-one-exit", file=LIFECYCLE, cmd=HEAL,
+         what="the heal gives up after one walled exit (the behaviour that lost call 40 on GitHub)",
+         old='WAZI_HEAL_MAX_EXITS="${WAZI_HEAL_MAX_EXITS:-3}"', new='WAZI_HEAL_MAX_EXITS="${WAZI_HEAL_MAX_EXITS:-1}"  # SEEDED'),
+    dict(id="heal-reexit-without-rotation", file=LIFECYCLE, cmd=HEAL,
+         what="the rotation baseline is taken only for the first exit, so the second exit is probed without a new rotation",
+         old='    baseline="$(egress_rotations)"; rotated=1\\n',
+         new='    [ "$exit_try" -gt 1 ] || baseline="$(egress_rotations)"; rotated=1  # SEEDED: stale baseline\\n'),
+    dict(id="heal-t0-before-begin-stamp", file=LIFECYCLE, cmd=HEAL,
+         what="the heal's clock starts before its heal.begin line is stamped, so seconds includes the begin line's own field reads",
+         old='''  rift_emit_egress heal.begin
+  local t0; t0="${RIFT_LAST_TS:-$(date +%s%3N)}"
+''',
+         new='''  local t0; t0="$(date +%s%3N)"; rift_emit_egress heal.begin  # SEEDED: t0 before the stamp
+'''),
+    dict(id="events-stamp-after-reads", file=EVENTS_SH, cmd=HEAL,
+         what="a duration line measures seconds before its slow field reads but is stamped after them",
+         old='''  rotations="$(egress_rotations)"; transport="$(egress_transport)"; exit_ip="$(egress_exit_ip)"
+  now="$(date +%s%3N)"
+''',
+         new='''  now="$(date +%s%3N)"  # SEEDED: measured before the reads, stamped after
+  rotations="$(egress_rotations)"; transport="$(egress_transport)"; exit_ip="$(egress_exit_ip)"
+'''),
     dict(id="heal-no-gateway-wait", file=LIFECYCLE, cmd=HEAL,
          what="the heal probes before the gateway carries traffic",
          old='''  bounce || return 1
@@ -100,6 +123,26 @@ DEFECTS = [
          old='  a="$(sha "$staged")"; b="$(sha "$APP_CLI")"\n  if [ -n "$a" ] && [ "$a" = "$b" ]; then',
          new='  a="$(sha "$staged")"; b="$(sha "$APP_CLI")"\n  if true; then  # SEEDED: hash never compared'),
     # phase 1: the events validator
+    dict(id="events-wall-no-rotation", file=EVENTS_VALIDATOR, cmd=EVENTS,
+         what="the validator accepts a second probe on a walled exit with no new rotation in between",
+         old="""            if probes and probes[-1].get("verdict") == "wall" and not rotated_since_wall:
+                problems.append("a heal probe on a walled exit is followed by another probe without a new rotation")
+""",
+         new="""            pass  # SEEDED: probes on a walled exit are not checked for a rotation
+"""),
+    dict(id="events-exits-mismatch", file=EVENTS_VALIDATOR, cmd=EVENTS,
+         what="the validator accepts an exits count that disagrees with the bounces logged",
+         old="""            if "exits" in ev and ev["exits"] != bounces:
+                problems.append(f"{name} says exits={ev['exits']} but {bounces} bounce(s) were logged")
+""",
+         new="""            pass  # SEEDED: exits is not compared with the bounces
+"""),
+    dict(id="events-silent-exhausted", file=EVENTS_VALIDATOR, cmd=EVENTS,
+         what="the validator accepts a heal that gave up an exit without its heal.exhausted event",
+         old="""            if len(exhausted) != max(bounces - 1, 0):
+""",
+         new="""            if False:  # SEEDED: a missing heal.exhausted is not noticed
+"""),
     dict(id="events-false-verified", file=EVENTS_VALIDATOR, cmd=EVENTS,
          what="the validator accepts heal.verified without an answering probe",
          old='''            if name == "heal.verified" and (not probes or verdicts[-1] != "ok"):

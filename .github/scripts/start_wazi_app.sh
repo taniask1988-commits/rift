@@ -21,11 +21,16 @@ set -uo pipefail
 #           app's own rotation, bounce, re-probe (up to WAZI_START_PASSES).
 #   bounce  stop the app + engine, relaunch, wait until healthy again.
 #   heal    wait for a NEW egress rotation (vs the current count), bounce,
-#           then verify with a live probe. Exit 0 only when the probe passes.
+#           then verify with a live probe. An exit that answers with the wall
+#           was used up before this run landed on it: wait for the next rotation
+#           and try again, up to WAZI_HEAL_MAX_EXITS exits. Exit 0 only when a
+#           probe passes.
 #   status  print app/service/egress state.
 #
 # Env: WAZI_HOME (default ~/wazi), WAZI_DISPLAY (:99), WAZI_START_PASSES (3),
-#      WAZI_ROTATION_WAIT_S (240), WAZI_PROBE_MODEL, WAZI_SERVICE_WAIT_S (240).
+#      WAZI_ROTATION_WAIT_S (240), WAZI_PROBE_MODEL, WAZI_SERVICE_WAIT_S (240),
+#      WAZI_HEAL_PROBE_TRIES (3), WAZI_HEAL_PROBE_SETTLE_S (5),
+#      WAZI_GATEWAY_WAIT_S (60), WAZI_HEAL_MAX_EXITS (3).
 
 WAZI_HOME="${WAZI_HOME:-$HOME/wazi}"
 WAZI_DISPLAY="${WAZI_DISPLAY:-:99}"
@@ -40,6 +45,10 @@ WAZI_HEAL_PROBE_SETTLE_S="${WAZI_HEAL_PROBE_SETTLE_S:-5}"
 # RIFT (phase 1): after a bounce, wait for the loopback gateway to carry traffic
 # before probing; the engine port answers before the gateway has an upstream.
 WAZI_GATEWAY_WAIT_S="${WAZI_GATEWAY_WAIT_S:-60}"
+# RIFT (phase 1, finding F7): exits to try in one heal. A rotation can land on
+# an egress IP that is already at the free-tier wall, because WARP exits are
+# shared (GitHub run 53088972289, call 40: first exit walled, next one fine).
+WAZI_HEAL_MAX_EXITS="${WAZI_HEAL_MAX_EXITS:-3}"
 
 APP_DIR="$WAZI_HOME/app/wazicode-linux-x64"
 APP_BIN="$APP_DIR/ai.wazicode"
@@ -319,7 +328,7 @@ do_start() {
     verdict=0; probe_engine start || verdict=$?
     if [ "$verdict" -eq 0 ]; then
       log "engine probe passed (pass ${pass}); $(egress_summary)"
-      rift_emit start.ready "pass=$pass" "seconds=$(rift_ms_diff_s "$t0" "$(date +%s%3N)")" "rotations=$(egress_rotations)" "transport=$(egress_transport)" "exit_ip=$(egress_exit_ip)"
+      rift_emit_since start.ready "$t0" "pass=$pass"
       return 0
     fi
     if [ "$verdict" -eq 2 ]; then
@@ -335,44 +344,60 @@ do_start() {
     pass=$((pass+1))
   done
   log "::error:: engine did not answer FC_OK after ${WAZI_START_PASSES} passes; $(egress_summary)"
-  rift_emit start.failed "passes=$WAZI_START_PASSES" "seconds=$(rift_ms_diff_s "$t0" "$(date +%s%3N)")" "transport=$(egress_transport)" "exit_ip=$(egress_exit_ip)"
+  rift_emit_since start.failed "$t0" "passes=$WAZI_START_PASSES"
   return 1
 }
 
 do_heal() {
   app_running || { log "app is not running; starting it."; do_start; return $?; }
-  local t0; t0="$(date +%s%3N)"
-  rift_emit heal.begin "rotations=$(egress_rotations)" "transport=$(egress_transport)" "exit_ip=$(egress_exit_ip)"
-  local baseline
-  baseline="$(egress_rotations)"
-  if ! wait_for_new_rotation "${baseline:-0}"; then
-    # No rotation observed: force one by bouncing, which re-establishes the
-    # engine behind the current (possibly fresh) exit.
-    log "no rotation observed; bouncing anyway to re-bind the engine."
-  fi
-  bounce || return 1
-  wait_for_gateway || true
-  # RIFT (phase 1): probe up to WAZI_HEAL_PROBE_TRIES times. A wall verdict is
-  # final for this exit (the caller decides what to do); any other failure is
-  # retried after a short settle, because the engine can still be coming up
-  # after the bounce (phase-0 finding F1).
-  local verdict=0 try=1
+  rift_emit_egress heal.begin
+  local t0; t0="${RIFT_LAST_TS:-$(date +%s%3N)}"
+  # RIFT (phase 1): try up to WAZI_HEAL_MAX_EXITS exits. Per exit: wait for a
+  # new rotation, bounce, wait for the gateway, then probe up to
+  # WAZI_HEAL_PROBE_TRIES times (the engine can still be coming up after the
+  # bounce, phase-0 finding F1). A probe that answers with the wall means the
+  # exit was used up before this run landed on it (WARP exits are shared,
+  # finding F7): move on to the next rotation. Without an observed rotation
+  # there is no next exit to try, so that heal ends as the template's did.
+  # Only the probe decides; the exit IP the app reports can change within one
+  # rotation (MASQUE and WireGuard, IPv4 and IPv6), so it is logged, not checked.
+  local exit_try=1 probes=0 try baseline rotated verdict=0
   while :; do
-    verdict=0; probe_engine heal "$try" || verdict=$?
-    if [ "$verdict" -eq 0 ]; then
-      log "heal verified; $(egress_summary)"
-      rift_emit heal.verified "probes=$try" "seconds=$(rift_ms_diff_s "$t0" "$(date +%s%3N)")" "rotations=$(egress_rotations)" "transport=$(egress_transport)" "exit_ip=$(egress_exit_ip)"
-      return 0
+    baseline="$(egress_rotations)"; rotated=1
+    if ! wait_for_new_rotation "${baseline:-0}"; then
+      # No rotation observed: force one by bouncing, which re-establishes the
+      # engine behind the current (possibly fresh) exit.
+      log "no rotation observed; bouncing anyway to re-bind the engine."
+      rotated=0
     fi
-    if [ "$verdict" -ne 3 ] || [ "$try" -ge "$WAZI_HEAL_PROBE_TRIES" ]; then
-      break
+    bounce || return 1
+    wait_for_gateway || true
+    try=1
+    while :; do
+      verdict=0; probe_engine heal "$try" || verdict=$?
+      probes=$((probes+1))
+      if [ "$verdict" -eq 0 ]; then
+        log "heal verified; $(egress_summary)"
+        rift_emit_since heal.verified "$t0" "probes=$probes" "exits=$exit_try"
+        return 0
+      fi
+      if [ "$verdict" -ne 3 ] || [ "$try" -ge "$WAZI_HEAL_PROBE_TRIES" ]; then
+        break
+      fi
+      log "probe not answered after the bounce (try ${try}/${WAZI_HEAL_PROBE_TRIES}, verdict=${verdict}); retrying in ${WAZI_HEAL_PROBE_SETTLE_S}s."
+      sleep "$WAZI_HEAL_PROBE_SETTLE_S"
+      try=$((try+1))
+    done
+    if [ "$verdict" -eq 2 ] && [ "$rotated" -eq 1 ] && [ "$exit_try" -lt "$WAZI_HEAL_MAX_EXITS" ]; then
+      log "exit ${exit_try} of ${WAZI_HEAL_MAX_EXITS} is already at the free-tier wall; waiting for the next rotation."
+      rift_emit_egress heal.exhausted "exits=$exit_try" "max_exits=$WAZI_HEAL_MAX_EXITS" "probes=$probes"
+      exit_try=$((exit_try+1))
+      continue
     fi
-    log "probe not answered after the bounce (try ${try}/${WAZI_HEAL_PROBE_TRIES}, verdict=${verdict}); retrying in ${WAZI_HEAL_PROBE_SETTLE_S}s."
-    sleep "$WAZI_HEAL_PROBE_SETTLE_S"
-    try=$((try+1))
+    break
   done
   log "::warning:: heal completed but the probe did not pass (verdict=${verdict}); $(egress_summary)"
-  rift_emit heal.failed "probes=$try" "verdict=$verdict" "seconds=$(rift_ms_diff_s "$t0" "$(date +%s%3N)")" "rotations=$(egress_rotations)" "transport=$(egress_transport)" "exit_ip=$(egress_exit_ip)"
+  rift_emit_since heal.failed "$t0" "probes=$probes" "exits=$exit_try" "verdict=$verdict"
   return 1
 }
 

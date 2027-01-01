@@ -67,13 +67,14 @@ run_env() {  # run_env <script> <events-file> <verdicts...>
   cat > "$T/home/.config/ai.wazicode.desktop/egress/egress.json" <<'JSON'
 {"routing": true, "autoRotate": true, "gatewayPort": 48124, "rotations": [], "history": [], "buckets": {}}
 JSON
-  env -i PATH="$PATH" HOME="$T/home" WAZI_HOME="$T/wazi" WAZI_DISPLAY="$XVFB_DISPLAY" WAZI_APP_LOG="$T/app.log" \
+  env -i PATH="${SLOW_PATH_PREFIX:+$SLOW_PATH_PREFIX:}$PATH" HOME="$T/home" WAZI_HOME="$T/wazi" WAZI_DISPLAY="$XVFB_DISPLAY" WAZI_APP_LOG="$T/app.log" \
       RIFT_EVENTS_FILE="$events" RIFT_RUN_DIR="$T/run" \
       FAKE_VERDICTS="$T/verdicts" FAKE_LOG="$T/engine.log" FAKE_SERVICE_URL="http://127.0.0.1:$FAKE_PORT" \
       FAKE_EGRESS_JSON="$T/home/.config/ai.wazicode.desktop/egress/egress.json" \
       FAKE_ROTATE_TRIGGER="$T/rotate-now" \
       WAZI_ROTATION_WAIT_S="${WAZI_ROTATION_WAIT_S:-4}" WAZI_HEAL_PROBE_SETTLE_S="${WAZI_HEAL_PROBE_SETTLE_S:-0}" \
       WAZI_GATEWAY_WAIT_S="${WAZI_GATEWAY_WAIT_S:-0}" WAZI_SERVICE_WAIT_S=20 ${WAZI_HEAL_PROBE_TRIES:+WAZI_HEAL_PROBE_TRIES="$WAZI_HEAL_PROBE_TRIES"} \
+      ${WAZI_HEAL_MAX_EXITS:+WAZI_HEAL_MAX_EXITS="$WAZI_HEAL_MAX_EXITS"} \
       WAZI_APP_PATTERN='ai\.wazicode-fake' \
       bash "$script" "${HEAL_ARGS:-heal}" > "$T/stdout" 2> "$T/stderr"
   local rc=$?
@@ -129,6 +130,7 @@ expect "probes made (ours)" "$(probes)" "2"
 expect "event heal.verified probes" "$(event_field "$T/ours.jsonl" heal.verified probes)" "2"
 expect "retry line printed once" "$(grep -c 'retrying in' "$T/stdout")" "1"
 expect "heal verified printed" "$(grep -c 'heal verified' "$T/stdout")" "1"
+expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$T/ours.jsonl" >/dev/null 2>&1 && echo yes || echo no)" "yes"
 # The gateway wait must happen after the bounce and before the first heal probe.
 expect "gateway check precedes the first heal probe" "$(python3 - "$T/ours.jsonl" <<'PY'
 import json, sys
@@ -157,10 +159,11 @@ expect "event heal.failed probes" "$(event_field "$T/ours.jsonl" heal.failed pro
 expect "event heal.failed verdict" "$(event_field "$T/ours.jsonl" heal.failed verdict)" "3"
 expect "event heal.verified absent" "$(grep -c '"event":"heal.verified"' "$T/ours.jsonl")" "0"
 
-# S5: the exit itself is burned after the rotation: a wall verdict is final, no retry.
+# S5: the probe answers with the wall and no rotation was observed: there is no
+# next exit to move to, so the heal ends as the template's does, with the same text.
 run_env "$UPSTREAM" "$T/up.jsonl" wall; up_rc=$?; cp "$T/stdout" "$T/up.out"
 run_env "$OURS" "$T/ours.jsonl" wall; ours_rc=$?
-echo "S5 wall after the rotation (no retry can help)"
+echo "S5 wall with no rotation observed (no next exit; same as upstream)"
 expect "exit (ours)" "$ours_rc" "1"
 expect "exit (upstream)" "$up_rc" "1"
 expect "stdout byte-identical to upstream" "$(cmp -s "$T/stdout" "$T/up.out" && echo yes || echo no)" "yes"
@@ -187,6 +190,69 @@ expect "exit (ours)" "$ours_rc" "0"
 expect "rotation completed printed" "$(grep -c 'rotation completed' "$T/stdout")" "1"
 expect "event rotation.observed to" "$(event_field "$T/ours.jsonl" rotation.observed to)" "1"
 expect "event rotation.observed exit_ip" "$(event_field "$T/ours.jsonl" rotation.observed exit_ip)" "203.0.113.1"
+
+# S9: finding F7. The exit the first rotation lands on already answers with the
+# wall (GitHub run 53088972289, call 40). The heal must move to the next
+# rotation, bounce again and verify there. Triggers at 2 s and 8 s: one rotation
+# per app launch, and each bounce launches a new fake app. The template gives
+# up on the first exit and loses the call.
+run_env "$UPSTREAM" "$T/up.jsonl" wall ok; up_rc=$?
+( sleep 2; : > "$T/rotate-now"; sleep 6; : > "$T/rotate-now" ) &
+TRIGGER_PID=$!
+KEEP_ROTATE_TRIGGER=1 WAZI_ROTATION_WAIT_S=20 run_env "$OURS" "$T/ours.jsonl" wall ok; ours_rc=$?
+wait "$TRIGGER_PID" 2>/dev/null
+echo "S9 the first exit is already at the wall (finding F7): move to the next rotation"
+expect "exit (ours)" "$ours_rc" "0"
+expect "exit (upstream, the template gives up)" "$up_rc" "1"
+expect "probes made" "$(probes)" "2"
+expect "heal verified printed" "$(grep -c 'heal verified' "$T/stdout")" "1"
+expect "already-at-the-wall line printed once" "$(grep -c 'is already at the free-tier wall' "$T/stdout")" "1"
+expect "event heal.verified exits" "$(event_field "$T/ours.jsonl" heal.verified exits)" "2"
+expect "event heal.verified probes" "$(event_field "$T/ours.jsonl" heal.verified probes)" "2"
+expect "event heal.exhausted exits" "$(event_field "$T/ours.jsonl" heal.exhausted exits)" "1"
+expect "event heal.exhausted max_exits" "$(event_field "$T/ours.jsonl" heal.exhausted max_exits)" "3"
+expect "two bounces" "$(grep -c '"event":"bounce.begin"' "$T/ours.jsonl")" "2"
+expect "two rotations observed" "$(grep -c '"event":"rotation.observed"' "$T/ours.jsonl")" "2"
+expect "rotation, wall probe, next rotation, next probe, verified (in that order)" "$(python3 - "$T/ours.jsonl" <<'PY'
+import json, sys
+events = [json.loads(l) for l in open(sys.argv[1])]
+heal = [e for e in events if e["event"] in ("probe", "rotation.observed", "heal.verified") and e.get("phase", "heal") == "heal"]
+names = ["wall" if e["event"] == "probe" and e["verdict"] == "wall" else e["event"] for e in heal]
+print(" ".join(names))
+PY
+)" "rotation.observed wall rotation.observed probe heal.verified"
+expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$T/ours.jsonl" >/dev/null 2>&1 && echo yes || echo no)" "yes"
+
+# S10: every exit is at the wall and the exit budget (2 here) runs out: failed,
+# with exactly one bounce per allowed exit, and no fourth probe.
+( sleep 2; : > "$T/rotate-now"; sleep 6; : > "$T/rotate-now" ) &
+TRIGGER_PID=$!
+KEEP_ROTATE_TRIGGER=1 WAZI_ROTATION_WAIT_S=20 WAZI_HEAL_MAX_EXITS=2 run_env "$OURS" "$T/ours.jsonl" wall wall wall wall; ours_rc=$?
+wait "$TRIGGER_PID" 2>/dev/null
+echo "S10 exit budget exhausted (2 exits, all at the wall)"
+expect "exit (ours)" "$ours_rc" "1"
+expect "probes made (one per exit)" "$(probes)" "2"
+expect "bounces (one per exit)" "$(grep -c '"event":"bounce.begin"' "$T/ours.jsonl")" "2"
+expect "event heal.failed exits" "$(event_field "$T/ours.jsonl" heal.failed exits)" "2"
+expect "event heal.failed verdict" "$(event_field "$T/ours.jsonl" heal.failed verdict)" "2"
+expect "event heal.exhausted count (one per given-up exit)" "$(grep -c '"event":"heal.exhausted"' "$T/ours.jsonl")" "1"
+expect "event heal.verified absent" "$(grep -c '"event":"heal.verified"' "$T/ours.jsonl")" "0"
+expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$T/ours.jsonl" >/dev/null 2>&1 && echo yes || echo no)" "yes"
+
+# S11: a slow machine. The egress readers start python3; a shim that answers
+# 0.3 s late for the first two seconds of the run makes the heal's first reads
+# slow and its last ones fast, as on a cold GitHub runner (run 53088972289,
+# where heal.seconds disagreed with the timestamps by 0.9 s). Every seconds
+# must still agree with the timestamps of its own line.
+mkdir -p "$T/slowbin"
+printf '#!/usr/bin/env bash\n[ "$(date +%%s)" -lt %s ] && sleep 0.3\nexec %s "$@"\n' \
+  "$(( $(date +%s) + 2 ))" "$(command -v python3)" > "$T/slowbin/python3"
+chmod +x "$T/slowbin/python3"
+SLOW_PATH_PREFIX="$T/slowbin" run_env "$OURS" "$T/ours.jsonl" other ok; ours_rc=$?
+echo "S11 slow machine: seconds agree with the line's own timestamp"
+expect "exit (ours)" "$ours_rc" "0"
+expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$T/ours.jsonl" >/dev/null 2>&1 && echo yes || echo no)" "yes"
+expect "heal verified" "$(grep -c '"event":"heal.verified"' "$T/ours.jsonl")" "1"
 
 # S8: events never leak a gateway URL or password.
 echo "S8 events carry no credential"

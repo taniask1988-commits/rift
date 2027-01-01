@@ -170,7 +170,7 @@ OK=0; HEALED=0; FAILED=0
 CONSEC_FAILS=0
 STOPPED_REASON=""
 START_TS="$(date +%s)"
-rift_emit run.begin "calls=$WAZI_SMOKE_CALLS" "model=$WAZI_SMOKE_MODEL" "rotations=$ROTS_START" "transport=$(egress_transport)" "exit_ip=$(egress_exit_ip)"
+rift_emit_egress run.begin "calls=$WAZI_SMOKE_CALLS" "model=$WAZI_SMOKE_MODEL" "rotations=$ROTS_START"
 
 seq=1
 while [ "$seq" -le "$WAZI_SMOKE_CALLS" ]; do
@@ -183,7 +183,7 @@ while [ "$seq" -le "$WAZI_SMOKE_CALLS" ]; do
   fi
   if [ "$verdict" -eq 2 ]; then
     printf 'call %3d/%d: free-tier window hit — app self-heal engaged\n' "$seq" "$WAZI_SMOKE_CALLS"
-    rift_emit wall.hit "seq=$seq" "rotations=$(egress_rotations)" "transport=$(egress_transport)" "exit_ip=$(egress_exit_ip)"
+    rift_emit_egress wall.hit "seq=$seq"
     if heal_via_app; then
       # Retry the SAME call after the heal (fresh exit re-bound).
       verdict=0; call_llm "$seq" || verdict=$?
