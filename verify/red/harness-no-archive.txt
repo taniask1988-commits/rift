@@ -1,0 +1,19 @@
+# red run for harness-no-archive, seeded by scripts/seed_red.py from f6f86f8
+# defect: an older run's evidence stays in the folder and is mixed into the new run (phase-0 finding F5)
+# file: .github/scripts/wazi_quota_smoke.sh
+# command (in a git-archive copy): bash verify/test_smoke_harness.sh
+# exit: 1
+FAIL harness-no-archive (exit 1): FAIL old summary kept in the archive: got '0', want '1'
+=== smoke harness guards: the real smoke script on the fake machine ===
+H1 control: five calls answer
+H2 wall, heal, same call answers
+H3 transient failure is retried once (finding F2)
+H4 stop rule: three failures in a row stop the run (finding F6)
+H5 lock: a live run holds the folder
+H6 archive: an older run's evidence is moved aside first (finding F5)
+  FAIL old summary kept in the archive: got '0', want '1'
+  FAIL old call files kept in the archive: got '0', want '2'
+  FAIL old events kept in the archive: got '', want '1'
+=== 33 expectations hold, 3 failed ===
+cat: '/tmp/rift-harness-test.BAKqRB/archive/*-previous/summary.txt': No such file or directory
+grep: /tmp/rift-harness-test.BAKqRB/archive/*-previous/events.jsonl: No such file or directory

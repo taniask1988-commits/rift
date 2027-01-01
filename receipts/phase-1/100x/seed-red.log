@@ -1,0 +1,38 @@
+control: `UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh` passes on the clean copy (=== 71 expectations hold, 0 failed ===)
+control: `bash verify/test_doctor.sh` passes on the clean copy (=== 14 expectations hold, 0 failed ===)
+control: `bash verify/test_patterns.sh` passes on the clean copy (=== 34 cases hold, 0 failed ===)
+control: `bash verify/test_smoke_harness.sh` passes on the clean copy (=== 36 expectations hold, 0 failed ===)
+control: `python3 -I scripts/test_events_evidence.py` passes on the clean copy (live: 4 heal(s), problems=[])
+control: `python3 -I verify/properties_evidence.py` passes on the clean copy (PASS: every property holds on the model)
+red       evidence-state: exit 1 — FAIL (96):
+red       evidence-transition: exit 1 — FAIL (12):
+red       evidence-precondition: exit 1 — FAIL (1):
+red       evidence-precondition-cap: exit 1 — FAIL (1):
+red       evidence-postcondition: exit 1 — FAIL (228):
+red       evidence-invariant: exit 1 — FAIL (13068):
+red       evidence-liveness: exit 1 — FAIL (11124):
+red       heal-gives-up: exit 1 — FAIL exit (ours): got '1', want '0'
+red       heal-false-success: exit 1 — FAIL probes made (ours): got '1', want '2'
+red       heal-one-exit: exit 1 — FAIL exit (ours): got '1', want '0'
+red       heal-reexit-without-rotation: exit 1 — FAIL probes made (one per exit): got '1', want '2'
+red       rotation-by-count: exit 1 — FAIL rotation completed printed: got '0', want '1'
+red       heal-t0-before-begin-stamp: exit 1 — FAIL events validate: got 'no', want 'yes'
+red       events-stamp-after-reads: exit 1 — FAIL events validate: got 'no', want 'yes'
+red       heal-no-gateway-wait: exit 1 — FAIL gateway check precedes the first heal probe: got 'no', want 'yes'
+red       patterns-order: exit 1 — FAIL filtered wins over wall: got 'wall', want 'filtered' for: content filter: free usage limit reached
+red       patterns-bare-429: exit 1 — FAIL bare 429: got 'wall', want 'other' for: HTTP 429 Too Many Requests
+red       agent-task-inline-regex: exit 1 — the check exited non-zero; see its output below
+red       factory-inline-regex: exit 1 — FAIL factory library classifies bare: got '0', want '1'
+red       probe-inline-regex: exit 1 — the check exited non-zero; see its output below
+red       harness-no-stop-rule: exit 1 — FAIL calls_failed: got '5', want '3'
+red       harness-no-lock: exit 1 — FAIL exit: got '0', want '3'
+red       harness-no-archive: exit 1 — FAIL old summary kept in the archive: got '0', want '1'
+red       harness-no-transient-retry: exit 1 — FAIL exit: got '1', want '0'
+red       doctor-blind-staged-copy: exit 1 — FAIL exit: got '0', want '1'
+red       events-wall-no-rotation: exit 1 — FAIL: test_wall_probe_followed_by_a_probe_without_a_rotation_is_refused (__main__.PlantedCase.test_wall_probe_
+red       events-exits-mismatch: exit 1 — FAIL: test_exits_that_disagree_with_the_bounces_are_refused (__main__.PlantedCase.test_exits_that_disagree_wit
+red       events-silent-exhausted: exit 1 — FAIL: test_verified_after_a_wall_probe_without_its_exhausted_event_is_refused (__main__.PlantedCase.test_verif
+red       events-false-verified: exit 1 — FAIL: test_cli_exit_codes (__main__.HonestLimit.test_cli_exit_codes)
+
+all 29 checks went red on their seeded defect; red files in verify/red/
+exit=0
