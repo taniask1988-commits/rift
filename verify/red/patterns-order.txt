@@ -1,8 +1,0 @@
-# red run for patterns-order, seeded by scripts/seed_red.py from f7fe2ee
-# defect: the quota check runs before the content-filter check
-# file: .github/scripts/rift_patterns.sh
-# command (in a git-archive copy): bash verify/test_patterns.sh
-# exit: 1
-=== pattern table: free-tier wall, content filter first, bare 429 rejected ===
-  FAIL filtered wins over wall: got 'wall', want 'filtered' for: content filter: free usage limit reached
-=== 25 cases hold, 1 failed ===

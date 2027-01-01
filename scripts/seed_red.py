@@ -27,6 +27,7 @@ PROPS = "python3 -I verify/properties_evidence.py"
 HEAL = f"UPSTREAM_START_SCRIPT={ROOT}/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh"
 DOCTOR = "bash verify/test_doctor.sh"
 PATTERNS = "bash verify/test_patterns.sh"
+HARNESS = "bash verify/test_smoke_harness.sh"
 EVENTS = "python3 -I scripts/test_events_evidence.py"
 
 VERIFIER = "scripts/smoke_evidence.py"
@@ -36,6 +37,7 @@ EVENTS_VALIDATOR = "scripts/events_evidence.py"
 EVENTS_SH = ".github/scripts/rift_events.sh"
 AGENT_TASK = ".github/scripts/run_agent_task.sh"
 FACTORY = ".github/scripts/factory_common.sh"
+SMOKE_SH = ".github/scripts/wazi_quota_smoke.sh"
 LIFECYCLE_DOCTOR = ".github/scripts/rift_doctor.sh"
 
 # id, file, what the defect is, old text, new text, check command
@@ -84,8 +86,8 @@ DEFECTS = [
          old='WAZI_HEAL_MAX_EXITS="${WAZI_HEAL_MAX_EXITS:-3}"', new='WAZI_HEAL_MAX_EXITS="${WAZI_HEAL_MAX_EXITS:-1}"  # SEEDED'),
     dict(id="heal-reexit-without-rotation", file=LIFECYCLE, cmd=HEAL,
          what="the rotation baseline is taken only for the first exit, so the second exit is probed without a new rotation",
-         old='    baseline="$(egress_rotations)"; rotated=1\\n',
-         new='    [ "$exit_try" -gt 1 ] || baseline="$(egress_rotations)"; rotated=1  # SEEDED: stale baseline\\n'),
+         old='    baseline="$(egress_rotations)"; rotated=1\n',
+         new='    [ "$exit_try" -gt 1 ] || baseline="$(egress_rotations)"; rotated=1  # SEEDED: stale baseline\n'),
     dict(id="heal-t0-before-begin-stamp", file=LIFECYCLE, cmd=HEAL,
          what="the heal's clock starts before its heal.begin line is stamped, so seconds includes the begin line's own field reads",
          old='''  rift_emit_egress heal.begin
@@ -138,6 +140,35 @@ DEFECTS = [
          old='''  if { cat "$out" "$err" 2>/dev/null; } | rift_is_wall -; then
 ''',
          new='''  if { cat "$out" "$err" 2>/dev/null; } | grep -qiE 'free usage limit|provider\\.free-limit|"429"|\\b429\\b'; then  # SEEDED
+'''),
+    # phase 1: the smoke harness guards
+    dict(id="harness-no-stop-rule", file=SMOKE_SH, cmd=HARNESS,
+         what="the smoke never stops on consecutive failures (phase-0 finding F6)",
+         old='''  if [ "$CONSEC_FAILS" -ge "$WAZI_SMOKE_MAX_FAILS" ]; then
+''',
+         new='''  if [ "$CONSEC_FAILS" -ge 999999 ]; then  # SEEDED: no stop rule
+'''),
+    dict(id="harness-no-lock", file=SMOKE_SH, cmd=HARNESS,
+         what="a second smoke run writes into the folder a live run holds",
+         old='''    echo "::error:: another smoke run holds $BASE_DIR (pid $(cat "$LOCK_DIR/pid")); refusing to write into its evidence." >&2
+    exit 3
+''',
+         new='''    echo "::error:: another smoke run holds $BASE_DIR (pid $(cat "$LOCK_DIR/pid")); refusing to write into its evidence." >&2
+    :  # SEEDED: refuses in words only
+'''),
+    dict(id="harness-no-archive", file=SMOKE_SH, cmd=HARNESS,
+         what="an older run's evidence stays in the folder and is mixed into the new run (phase-0 finding F5)",
+         old='''    [ -e "$f" ] && mv "$f" "$ARCHIVE/" 2>/dev/null
+''',
+         new='''    :  # SEEDED: nothing is moved aside
+'''),
+    dict(id="harness-no-transient-retry", file=SMOKE_SH, cmd=HARNESS,
+         what="a non-quota failure is not retried (phase-0 finding F2)",
+         old='''  if [ "$verdict" -eq 3 ]; then
+    printf 'call %3d: no answer for a non-quota reason; retrying once in %ss\\n' "$seq" "$WAZI_SMOKE_TRANSIENT_RETRY_S"
+''',
+         new='''  if [ "$verdict" -eq 99 ]; then  # SEEDED: no retry
+    printf 'call %3d: no answer for a non-quota reason; retrying once in %ss\\n' "$seq" "$WAZI_SMOKE_TRANSIENT_RETRY_S"
 '''),
     # phase 1: the doctor
     dict(id="doctor-blind-staged-copy", file=LIFECYCLE_DOCTOR, cmd=DOCTOR,

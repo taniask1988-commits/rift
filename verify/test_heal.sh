@@ -45,20 +45,10 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# --- the fake machine ---------------------------------------------------------
-mkdir -p "$T/home/.local/bin" "$T/home/.config/ai.wazicode.desktop/cli/3.0.0-x64" \
-         "$T/home/.config/ai.wazicode.desktop/egress" "$T/home/.local/state/opencode" \
-         "$T/wazi/app/wazicode-linux-x64/resources" "$T/run"
-install -m 0755 "$ROOT/verify/fake_engine.sh" "$T/home/.local/bin/opencode"
-install -m 0755 "$ROOT/verify/fake_engine.sh" "$T/wazi/app/wazicode-linux-x64/resources/opencode-cli"
-install -m 0755 "$ROOT/verify/fake_app.sh" "$T/wazi/app/wazicode-linux-x64/ai.wazicode"
-install -m 0755 "$ROOT/verify/fake_engine.sh" "$T/home/.config/ai.wazicode.desktop/cli/3.0.0-x64/opencode-cli"
-cat > "$T/home/.config/ai.wazicode.desktop/egress/egress.json" <<'JSON'
-{"routing": true, "autoRotate": true, "gatewayPort": 48124, "rotations": [], "history": [], "buckets": {}}
-JSON
-python3 -m http.server "$FAKE_PORT" --bind 127.0.0.1 >/dev/null 2>&1 &
-HTTP_PID=$!
-sleep 1
+# --- the fake machine (layout, fake engine and app, service port) --------------
+. "$ROOT/verify/fake_machine.sh"
+fake_machine_make "$T" "$FAKE_PORT"
+HTTP_PID="$FAKE_HTTP_PID"
 
 run_env() {  # run_env <script> <events-file> <verdicts...>
   local script="$1" events="$2"; shift 2
@@ -67,15 +57,7 @@ run_env() {  # run_env <script> <events-file> <verdicts...>
   cat > "$T/home/.config/ai.wazicode.desktop/egress/egress.json" <<'JSON'
 {"routing": true, "autoRotate": true, "gatewayPort": 48124, "rotations": [], "history": [], "buckets": {}}
 JSON
-  env -i PATH="${SLOW_PATH_PREFIX:+$SLOW_PATH_PREFIX:}$PATH" HOME="$T/home" WAZI_HOME="$T/wazi" WAZI_DISPLAY="$XVFB_DISPLAY" WAZI_APP_LOG="$T/app.log" \
-      RIFT_EVENTS_FILE="$events" RIFT_RUN_DIR="$T/run" \
-      FAKE_VERDICTS="$T/verdicts" FAKE_LOG="$T/engine.log" FAKE_SERVICE_URL="http://127.0.0.1:$FAKE_PORT" \
-      FAKE_EGRESS_JSON="$T/home/.config/ai.wazicode.desktop/egress/egress.json" \
-      FAKE_ROTATE_TRIGGER="$T/rotate-now" \
-      WAZI_ROTATION_WAIT_S="${WAZI_ROTATION_WAIT_S:-4}" WAZI_HEAL_PROBE_SETTLE_S="${WAZI_HEAL_PROBE_SETTLE_S:-0}" \
-      WAZI_GATEWAY_WAIT_S="${WAZI_GATEWAY_WAIT_S:-0}" WAZI_SERVICE_WAIT_S=20 ${WAZI_HEAL_PROBE_TRIES:+WAZI_HEAL_PROBE_TRIES="$WAZI_HEAL_PROBE_TRIES"} \
-      ${WAZI_HEAL_MAX_EXITS:+WAZI_HEAL_MAX_EXITS="$WAZI_HEAL_MAX_EXITS"} \
-      WAZI_APP_PATTERN='ai\.wazicode-fake' \
+  env -i $(fake_machine_env "$T" "$FAKE_PORT" "$events") \
       bash "$script" "${HEAL_ARGS:-heal}" > "$T/stdout" 2> "$T/stderr"
   local rc=$?
   if [ "$VERBOSE" -eq 1 ]; then

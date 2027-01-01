@@ -202,7 +202,7 @@ while [ "$seq" -le "$WAZI_SMOKE_CALLS" ]; do
   seq=$((seq+1))
   if [ "$CONSEC_FAILS" -ge "$WAZI_SMOKE_MAX_FAILS" ]; then
     STOPPED_REASON="${WAZI_SMOKE_MAX_FAILS} failures in a row (WAZI_SMOKE_MAX_FAILS)"
-    rift_emit run.stopped "reason=$STOPPED_REASON" "at_call=$seq"
+    rift_emit run.stopped "reason=$STOPPED_REASON" "at_call=$((seq-1))"
     break
   fi
 done

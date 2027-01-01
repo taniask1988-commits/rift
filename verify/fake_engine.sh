@@ -41,7 +41,7 @@ printf '%s %s\n' "$(date +%s%3N)" "$verdict" >> "$FAKE_LOG"
 case "$verdict" in
   ok)
     case "$prompt" in
-      *SMOKE-*) printf 'SMOKE-%s\n' "${prompt##*SMOKE-}" | sed 's/[^0-9].*//' ;;
+      *SMOKE-*) suffix="${prompt##*SMOKE-}"; printf 'SMOKE-%s\n' "${suffix%%[!0-9]*}" ;;
       *) echo FC_OK ;;
     esac
     exit 0 ;;

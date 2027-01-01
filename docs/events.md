@@ -47,7 +47,7 @@ only.
 | `call.retry` | a non-quota failure is retried once | `seq`, `reason`, `settle_s` |
 | `call.failed` | a call is given up | `seq`, `verdict`, `consecutive_fails` |
 | `wall.hit` | a call met the free-tier wall | `seq`, `rotations`, `transport`, `exit_ip` |
-| `run.stopped` | the stop rule fired | `reason`, `at_call` |
+| `run.stopped` | the stop rule fired | `reason`, `at_call` (the call whose failure stopped the run) |
 | `run.summary` | the smoke's summary was written | `ok`, `healed`, `failed`, `attempted`, `calls`, `rotations_start`, `rotations_end`, `elapsed_s`, `stopped` |
 | `doctor.begin` | `rift_doctor.sh` starts | `repair`, `probe` |
 | `doctor.check` | each doctor check | `check`, `status` (`ok`, `fail`, `skip`), `detail`, `repair` |
