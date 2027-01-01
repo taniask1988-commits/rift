@@ -121,9 +121,13 @@ DEFECTS = [
          what="the heal gives up after one walled exit (the behaviour that lost call 40 on GitHub)",
          old='WAZI_HEAL_MAX_EXITS="${WAZI_HEAL_MAX_EXITS:-3}"', new='WAZI_HEAL_MAX_EXITS="${WAZI_HEAL_MAX_EXITS:-1}"  # SEEDED'),
     dict(id="heal-reexit-without-rotation", file=LIFECYCLE, cmd=HEAL,
-         what="the rotation baseline is taken only for the first exit, so the second exit is probed without a new rotation",
-         old='    baseline_ms="$(egress_last_rotation_ms)"; rotated=1\n',
-         new='    [ "$exit_try" -gt 1 ] || baseline_ms="$(egress_last_rotation_ms)"; rotated=1  # SEEDED: stale baseline\n'),
+         what="the rotation baseline is re-read from the ledger at each exit, so a rotation that lands while the previous exit is probed never counts as new",
+         old='''    rotated=1
+    if ! wait_for_new_rotation "$baseline_ms"; then
+''',
+         new='''    baseline_ms="$(egress_last_rotation_ms)"; rotated=1  # SEEDED: the baseline is re-read per exit
+    if ! wait_for_new_rotation "$baseline_ms"; then
+'''),
     dict(id="rotation-by-count", file=LIFECYCLE, cmd=HEAL,
          what="a rotation is detected by the length of the rolling rotations[] window, which can shrink while the heal waits",
          old='''    stamps = [item.get("at") for item in (state.get("history") or []) if isinstance(item.get("at"), int)]

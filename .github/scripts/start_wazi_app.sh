@@ -200,6 +200,9 @@ wait_for_new_rotation() {
   while :; do
     newest="$(egress_last_rotation_ms)"
     if [ "$newest" -gt "$baseline_ms" ] 2>/dev/null; then
+      # The caller's baseline becomes this rotation's time, so a rotation that
+      # lands while the caller probes this exit still counts as new for the next.
+      baseline_ms="$newest"
       log "rotation completed (count ${current} -> $(egress_rotations))."
       rift_emit rotation.observed "from=$current" "to=$(egress_rotations)" "waited_s=$waited" "transport=$(egress_transport)" "exit_ip=$(egress_exit_ip)"
       return 0
@@ -405,8 +408,9 @@ do_heal() {
   # Only the probe decides; the exit IP the app reports can change within one
   # rotation (MASQUE and WireGuard, IPv4 and IPv6), so it is logged, not checked.
   local exit_try=1 probes=0 try baseline_ms rotated verdict=0
+  baseline_ms="$(egress_last_rotation_ms)"
   while :; do
-    baseline_ms="$(egress_last_rotation_ms)"; rotated=1
+    rotated=1
     if ! wait_for_new_rotation "$baseline_ms"; then
       # No rotation observed: force one by bouncing, which re-establishes the
       # engine behind the current (possibly fresh) exit.
