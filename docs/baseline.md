@@ -284,8 +284,19 @@ ceilings warm total < 20 s, first token < 8 s and engine stage < 5 s warm.
 `scripts/cold_start_bar.sh` measures both and applies the ceilings; the workflow
 `.github/workflows/rift-bars.yml` runs it for every `phase-*` tag and on demand, and
 uploads the receipt. The engine CLI prints an answer in one block, so "first token" is
-the arrival of that block for a short prompt; the receipt says so. No receipt exists yet:
-the workflow runs for the first time on the `phase-1` tag.
+the arrival of that block for a short prompt; the receipt says so.
+
+Measured in the sandbox on 2027-01-01 [O, `receipts/phase-1/cold-start/sandbox/`], with
+the bare CLI started by setting the background service's `service.json` aside:
+
+| Path | Calls answered | Answer, max / avg | Cold start | Engine stage warm | Bar |
+|---|---|---|---|---|---|
+| bare `opencode` CLI, direct route | 4 of 5 | 4.4 s / 3.4 s | not measured | not measured | |
+| RIFT attached (app started by `start_wazi_app.sh`) | 5 of 5 | 3.1 s / 2.7 s | 45.8 s | 3.3 s | PASS: warm total < 20 s, first token < 8 s, engine stage < 5 s |
+
+The bare CLI's first call did not answer on the sandbox's shared IP. **The receipt from a
+GitHub runner does not exist yet**: the workflow runs for the first time on the `phase-1`
+tag, and until then these sandbox numbers are the only ones.
 
 ## Doctor bar
 
@@ -301,5 +312,8 @@ two outputs with labels removed; its verdict and the gap it named are in
 - Three walled exits in a row on the real app (the exit budget): proven on the fakes only.
 - The agent-task workflow was not re-run in phase 1; its wall detection now goes through
   the pattern table, checked by `test_patterns.sh`, not by a live run.
-- A cold-start receipt on a release tag, until the `phase-1` tag's workflow run.
+- A cold-start receipt on a release tag, until the `phase-1` tag's workflow run; the
+  sandbox numbers above are the only ones so far.
+- The doctor critic's round was not fully blind (the critic could tell which output was
+  ours from its text); a second round with the names replaced is the next step.
 

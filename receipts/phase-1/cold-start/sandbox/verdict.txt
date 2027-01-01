@@ -1,0 +1,14 @@
+=== cold-start bar: rift attached vs bare opencode, same machine ===
+bare opencode: calls answered: 4/5
+bare opencode: answer, max / avg s: 4.4 / 3.4
+rift cold start s (start script, app stopped): 45.8
+rift first call after the cold start s: 2.5
+rift engine stage warm s (start re-run, app running): 3.3
+rift attached: calls answered: 5/5
+rift attached: answer, max / avg s: 3.1 / 2.7
+  PASS  warm total < 20 s
+  PASS  first token < 8 s
+  PASS  engine stage < 5 s warm
+  PASS  cold start ended ready
+note: the engine CLI prints an answer in one block; first token is the answer's arrival for a short prompt.
+BAR: PASS

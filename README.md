@@ -9,9 +9,11 @@ to a fresh, probe-verified exit IP and the workload continues, unattended. RIFT 
 rebuild that engine. It runs the real Wazi Code 3.0.0 app under Xvfb, lets it own the
 engine and the egress, and orchestrates around it.
 
-> **Status: phase 1 of 7 complete (tag `phase-1`): quota-engine harness and observability.**
-> Phase 0 (tag `phase-0`) forked the upstream template unchanged and measured it. Phase 1
-> changes the template's scripts, each change listed in
+> **Status: phase 1 of 7 built on branch `phase-1`, not yet merged or tagged.** Two things
+> keep it from being called complete: the 150-call sandbox gate has passed only on the
+> phase's earlier code (the app's exit pool in this sandbox is burned; see below), and the
+> cold-start bar has run only in the sandbox, not yet on a release tag. Phase 0 is merged
+> and tagged (`phase-0`). Phase 1 changes the template's scripts, each change listed in
 > [docs/runtime-provenance.md](docs/runtime-provenance.md), and proves the result from raw
 > evidence, recounted independently:
 >
@@ -22,23 +24,23 @@ engine and the egress, and orchestrates around it.
 >   stopped by the stop rule (`receipts/phase-1/sandbox/`).
 > - **A heal no longer gives up early.** The template probed once after a bounce and failed the
 >   call if that probe did not answer (finding F1). The heal now probes up to three times, waits
->   for the egress gateway to carry traffic first, and, when the exit it rotated to already
->   answers with the wall (finding F7, seen on GitHub: WARP exits are shared), moves on to the
->   next rotation, up to three exits.
+>   for the egress gateway to carry traffic first, moves on to the next rotation when the exit it
+>   rotated to already answers with the wall (finding F7, seen on GitHub: WARP exits are
+>   shared), and detects a rotation by its time, not by the length of the app's rolling window
+>   (finding F8, seen in the sandbox).
 > - **Every lifecycle step is a JSON line** (`docs/events.md`), written beside the call files so
 >   the upstream workflow uploads it unchanged, and read back by a validator that recomputes
->   each heal from its events and refuses inconsistencies.
+>   each heal and each run's summary from its events and refuses inconsistencies.
 > - **One pattern table** decides what "the free-tier wall" looks like; a bare 429 is not the wall,
 >   and a content-filter refusal is classified before any quota check.
 > - **`rift doctor`** reports the install, the app, the service, the egress, the gateway and a live
 >   probe in one command, with an exit code a CI job can gate on and `--repair` for a stale staged
 >   copy.
 >
-> Each rule is checked on scripted fakes, and each check was made to fail on a planted defect
-> (28 of them, kept under `verify/red/`). The numbers are in
-> [docs/baseline.md](docs/baseline.md). Not proven yet: the cold-start bar's receipt on a release
-> tag, and any of the later phases (bridge daemon, relay server, mobile app; the plan is
-> [BRIEF.md](BRIEF.md)).
+> Each rule is checked on scripted fakes and in a model of the heal that visits every answer
+> sequence the budgets allow, and each check was made to fail on a planted defect (38 of them,
+> kept under `verify/red/`). The numbers are in [docs/baseline.md](docs/baseline.md). The
+> plan for the later phases (bridge daemon, relay server, mobile app) is [BRIEF.md](BRIEF.md).
 
 ## What is here
 
@@ -74,7 +76,7 @@ bash .github/scripts/start_wazi_app.sh                # Xvfb + Electron + backgr
 rm -rf /tmp/wazi-smoke                                # start from an empty evidence folder
 WAZI_SMOKE_CALLS=25 bash .github/scripts/wazi_quota_smoke.sh
 python3 scripts/smoke_evidence.py /tmp/wazi-smoke     # independent recount; exit 0 = PASS
-python3 scripts/events_evidence.py /tmp/wazi-smoke/events.jsonl   # every heal, recomputed from its events
+python3 scripts/events_evidence.py /tmp/wazi-smoke/events.jsonl   # every heal and the run's summary, recomputed from its events
 bash .github/scripts/rift_doctor.sh                # install, app, service, egress, gateway, live probe
 ```
 
@@ -82,9 +84,13 @@ The smoke answers `SMOKE-<n>` 25 times through the app's background service. Whe
 hits the free-tier wall, the script waits for the app's rotation, bounces the app so the
 engine re-binds, and retries the **same** call. `PASS` means every call eventually
 answered. Raw evidence lands in `/tmp/wazi-smoke/` (`summary.txt`, `call_<n>.out` and
-`events.jsonl`); a second run in the same folder first moves the earlier run's files to
-`/tmp/rift-runs/`, and two runs never share the folder (the second refuses while the first
-lives). After three calls that fail in a row the run stops and says so.
+`events.jsonl`). In the summary, `calls_ok` counts the calls that answered on their first
+try and leaves out the healed ones; `calls_answered` counts both, and `events_complete`
+says whether the run's own event log was written from its first to its last line (a run
+is `PASS` only when it was). A second run in the same folder first moves the earlier run's
+files to `/tmp/rift-runs/`, and a second run anywhere on the machine refuses to start while
+the first lives (both would drive the one app). After three calls that fail in a row the run
+stops and says so.
 
 On GitHub, dispatch **Wazi Quota Smoke** from the Actions tab; it uploads the same
 evidence as an artifact. Recount a downloaded artifact with `--archived` (its mtimes are
@@ -101,6 +107,15 @@ last line says how many exits the app holds as burned. On such a machine give th
 time, for example `WAZI_ROTATION_WAIT_S=600`, or run on a fresh IP. This is finding F4 of
 [docs/baseline.md](docs/baseline.md), softened but not removed: the rotation wait is still
 a fixed number.
+
+**The scripted checks.** `bash verify/test_patterns.sh`, `bash verify/test_doctor.sh`,
+`bash verify/test_smoke_harness.sh` and `python3 -I scripts/test_events_evidence.py` need
+only this repository. `bash verify/test_heal.sh` compares our lifecycle script with the
+unmodified upstream template and needs that template beside the repository: clone
+`ranigain2-web/wazi-code-actions-template` into a `sources/` folder next to the repository
+and check out `c909c57e`, or point `UPSTREAM_START_SCRIPT` at its `start_wazi_app.sh`. CI
+does this for you; `python3 -I verify/heal_model.py` is the model of the heal and needs
+nothing else.
 
 ## How the heal works
 

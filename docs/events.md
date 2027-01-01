@@ -1,11 +1,22 @@
 # Events — `events.jsonl`
 
 Every run of the RIFT lifecycle writes one JSON object per line to
-`events.jsonl`, beside the smoke's call files (`/tmp/wazi-smoke/events.jsonl`
-by default; `RIFT_EVENTS_FILE` overrides it, and `start_wazi_app.sh` writes to
-the same file so a run's events are in one place). The file is uploaded by the
+`events.jsonl`, beside the smoke's call files. The smoke always writes to
+`events.jsonl` in its run folder (`/tmp/wazi-smoke/` unless `RIFT_RUN_DIR` is
+set); `start_wazi_app.sh` and `rift_doctor.sh` write to `RIFT_EVENTS_FILE`
+(default `/tmp/wazi-smoke/events.jsonl`), which the smoke sets to its own run
+folder, so a run's events are in one place. The file is uploaded by the
 upstream workflow unchanged because it sits in the folder the workflow already
 uploads.
+
+`ts` is the time the line was written, in milliseconds. Lines are ordered by
+their position in the file, not by `ts`: two lines written by different
+processes can be a few hundred milliseconds apart in the other order (a
+`service.alive` line stamped just after the `egress.routing` line that follows
+it, in GitHub run `53102642410`). Read a heal from `heal.begin` to the next
+`heal.verified` or `heal.failed` by position. A smoke run is `PASS` only when
+its log holds the run's first line (`run.begin`) and its last
+(`run.summary`); the summary's `events_complete` line says so.
 
 The writer is `.github/scripts/rift_events.sh` (`rift_emit`). It prints
 nothing, so the scripts' text output is unchanged. Values that look like
