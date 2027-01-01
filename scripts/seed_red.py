@@ -35,6 +35,7 @@ LIFECYCLE = ".github/scripts/start_wazi_app.sh"
 PATTERN_TABLE = ".github/scripts/rift_patterns.sh"
 EVENTS_VALIDATOR = "scripts/events_evidence.py"
 EVENTS_SH = ".github/scripts/rift_events.sh"
+NEW_429 = """RIFT_RE_QUOTA_429='(^|[^0-9A-Za-z_])(429|rate[ _-]?limit)([^0-9A-Za-z_]|$).{0,80}(^|[^0-9A-Za-z_-])(free|quota)([^0-9A-Za-z_]|$)|(^|[^0-9A-Za-z_-])(free|quota)([^0-9A-Za-z_]|$).{0,80}(^|[^0-9A-Za-z_])(429|rate[ _-]?limit)([^0-9A-Za-z_]|$)'"""
 AGENT_TASK = ".github/scripts/run_agent_task.sh"
 FACTORY = ".github/scripts/factory_common.sh"
 SMOKE_SH = ".github/scripts/wazi_quota_smoke.sh"
@@ -130,8 +131,17 @@ DEFECTS = [
   if printf '%s' "$text" | rift_matches - "$RIFT_RE_CONTENT_FILTER"; then echo filtered; return 0; fi'''),
     dict(id="patterns-bare-429", file=PATTERN_TABLE, cmd=PATTERNS,
          what="a bare 429 counts as the wall",
-         old="""RIFT_RE_QUOTA_429='(429|rate[ _-]?limit).{0,80}(free|quota)|(free|quota).{0,80}(429|rate[ _-]?limit)'""",
-         new="""RIFT_RE_QUOTA_429='(429|rate[ _-]?limit)'  # SEEDED: bare 429 counts"""),
+         old=NEW_429, new="""RIFT_RE_QUOTA_429='(429|rate[ _-]?limit)'  # SEEDED: bare 429 counts"""),
+    dict(id="patterns-429-unbounded", file=PATTERN_TABLE, cmd=PATTERNS,
+         what="the 429 rule has no word boundary, so an engine event line with input 4291 beside flash-free reads as the wall",
+         old=NEW_429,
+         new="""RIFT_RE_QUOTA_429='(429|rate[ _-]?limit).{0,80}(free|quota)|(free|quota).{0,80}(429|rate[ _-]?limit)'  # SEEDED"""),
+    dict(id="doctor-inline-regex", file=LIFECYCLE_DOCTOR, cmd=PATTERNS,
+         what="the doctor's probe decides 'wall' with its own copy of the regex again",
+         old='''  elif { cat "$out" "$err"; } | rift_is_wall -; then
+''',
+         new='''  elif { cat "$out" "$err"; } | grep -qiE 'free usage limit|provider\\.free-limit'; then  # SEEDED
+'''),
     dict(id="agent-task-inline-regex", file=AGENT_TASK, cmd=PATTERNS,
          what="the agent task goes back to its own copy of the wall regex, where a bare 429 counts",
          old='''  rift_is_wall "$turn_event_log"

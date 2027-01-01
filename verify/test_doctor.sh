@@ -23,7 +23,8 @@ trap 'rm -rf "$T"' EXIT
 # no Windows path in it; the unpatched one carries the marker the patcher removes.
 mkdir -p "$T/wazi/app/wazicode-linux-x64/resources" "$T/home/.local/bin" \
          "$T/home/.config/ai.wazicode.desktop/cli/3.0.0-x64" "$T/ev"
-printf '#!/usr/bin/env bash\ncase "${1:-}" in --version) echo "opencode v3.0.0";; esac\nexit 0\n' > "$T/fake-opencode"
+# `run` prints $FAKE_PROBE_TEXT on stderr and exits 1 when it is set; else exits 0 silently.
+printf '#!/usr/bin/env bash\ncase "${1:-}" in --version) echo "opencode v3.0.0";; run) [ -n "${FAKE_PROBE_TEXT:-}" ] && printf "%%s\\n" "$FAKE_PROBE_TEXT" >&2 && exit 1; exit 0;; esac\nexit 0\n' > "$T/fake-opencode"
 chmod +x "$T/fake-opencode"; cp "$T/fake-opencode" "$T/home/.local/bin/opencode"
 # As in a real install, the PATH binary is a copy of the patched CLI (same hash).
 cp "$T/fake-opencode" "$T/wazi/app/wazicode-linux-x64/resources/opencode-cli"
@@ -31,7 +32,14 @@ cp "$T/wazi/app/wazicode-linux-x64/resources/opencode-cli" "$T/home/.config/ai.w
 
 run_doctor() {  # run_doctor <events-file> <args...> ; sets OUT, RC
   OUT="$(env -i PATH="$PATH" HOME="$T/home" WAZI_HOME="$T/wazi" OC_BIN="$T/home/.local/bin/opencode" \
-        RIFT_EVENTS_FILE="$1" RIFT_RUN_DIR="$T/ev" bash "$DOCTOR" --no-probe --only patch,staged-copy,engine "${@:2}" 2>&1)"
+        RIFT_EVENTS_FILE="$1" RIFT_RUN_DIR="$T/ev" ${FAKE_PROBE_TEXT:+FAKE_PROBE_TEXT="$FAKE_PROBE_TEXT"} \
+        bash "$DOCTOR" --no-probe --only patch,staged-copy,engine "${@:2}" 2>&1)"
+  RC=$?
+}
+run_doctor_full() {  # run_doctor_full <events-file> <args...> ; the doctor as a user runs it (no --only)
+  OUT="$(env -i PATH="$PATH" HOME="$T/home" WAZI_HOME="$T/wazi" OC_BIN="$T/home/.local/bin/opencode" \
+        RIFT_EVENTS_FILE="$1" RIFT_RUN_DIR="$T/ev" ${FAKE_PROBE_TEXT:+FAKE_PROBE_TEXT="$FAKE_PROBE_TEXT"} \
+        bash "$DOCTOR" "${@:2}" 2>&1)"
   RC=$?
 }
 
@@ -59,6 +67,28 @@ echo "repair: --repair on the same layout"
 expect "exit" "$RC" "0"
 expect "staged copy now matches" "$(cmp -s "$T/home/.config/ai.wazicode.desktop/cli/3.0.0-x64/opencode-cli" "$T/wazi/app/wazicode-linux-x64/resources/opencode-cli" && echo yes || echo no)" "yes"
 expect "event doctor.repair" "$(grep -c '"event":"doctor.repair"' "$T/ev/2.jsonl")" "1"
+
+# repair with a second fault the repair cannot touch: this layout has no shims.
+printf 'CORRUPTED STAGED COPY\n' > "$T/home/.config/ai.wazicode.desktop/cli/3.0.0-x64/opencode-cli"
+run_doctor_full "$T/ev/5.jsonl" --repair
+echo "repair: --repair on a layout that also lacks the shims (not repairable)"
+expect "exit" "$RC" "1"
+expect "staged copy repaired" "$(printf '%s\n' "$OUT" | grep -c '✓] staged copy')" "1"
+expect "the shims failure stays on the screen" "$(printf '%s\n' "$OUT" | grep -c '✗] shims')" "1"
+expect "does not claim all passed" "$(printf '%s\n' "$OUT" | grep -c 'all checks passed')" "0"
+expect "counts the failure" "$(printf '%s\n' "$OUT" | grep -c 'rift doctor: [1-9][0-9]* check(s) failed')" "1"
+
+# the probe recognises the wall through the pattern table, not through a copy of a regex
+( exec -a "ai.wazicode-fake --no-sandbox" sleep 60 ) & FAKE_APP_PID=$!
+OUT="$(env -i PATH="$PATH" HOME="$T/home" WAZI_HOME="$T/wazi" OC_BIN="$T/home/.local/bin/opencode" \
+      RIFT_EVENTS_FILE="$T/ev/6.jsonl" RIFT_RUN_DIR="$T/ev" FAKE_PROBE_TEXT='FreeUsageLimitError: free usage reached for this address' \
+      bash "$DOCTOR" --only probe 2>&1)"; RC=$?
+kill "$FAKE_APP_PID" 2>/dev/null
+echo "probe: a wall text only the table knows (FreeUsageLimitError)"
+expect "exit" "$RC" "1"
+expect "names the free-tier window" "$(printf '%s\n' "$OUT" | grep -c '✗] probe: free-tier window exhausted')" "1"
+expect "recommends the heal" "$(printf '%s\n' "$OUT" | grep -c 'fix: bash .*start_wazi_app.sh heal')" "1"
+expect "does not recommend a bounce" "$(printf '%s\n' "$OUT" | grep -c 'bounce, then run the doctor')" "0"
 
 printf 'UNPATCHED: C:\\Users\\diyon\\Downloads\\focuscode-main\\focuscode-main\\src\\node_modules\n' > "$T/wazi/app/wazicode-linux-x64/resources/opencode-cli"
 run_doctor "$T/ev/3.jsonl"

@@ -18,7 +18,10 @@
 RIFT_RE_FREE_LIMIT='free[ _-]?usage[ _-]?limit|provider\.free-limit|FreeUsageLimitError|free usage reached|usage limit reached|daily free limit|free limit reached|quota exhausted'
 # A 429 or rate limit only counts as the wall when free/quota wording sits
 # within about 80 characters of it on the same line.
-RIFT_RE_QUOTA_429='(429|rate[ _-]?limit).{0,80}(free|quota)|(free|quota).{0,80}(429|rate[ _-]?limit)'
+# A 429 or a rate limit counts only as a whole number or word, and only beside
+# "free" or "quota" as a word: an engine event line can hold "input":4291 beside
+# the model name deepseek-v4.1-flash-free, and is not the wall (review round 1).
+RIFT_RE_QUOTA_429='(^|[^0-9A-Za-z_])(429|rate[ _-]?limit)([^0-9A-Za-z_]|$).{0,80}(^|[^0-9A-Za-z_-])(free|quota)([^0-9A-Za-z_]|$)|(^|[^0-9A-Za-z_-])(free|quota)([^0-9A-Za-z_]|$).{0,80}(^|[^0-9A-Za-z_])(429|rate[ _-]?limit)([^0-9A-Za-z_]|$)'
 # Content-filter refusals. Matched before the quota patterns.
 RIFT_RE_CONTENT_FILTER='content[ _-]?filter|contentpolicy|responsible[ _-]?ai|moderation|safety (filter|system|block|settings)'
 

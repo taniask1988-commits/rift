@@ -25,12 +25,19 @@
 # Exit: 0 every check passed or was skipped; 1 at least one failed; 2 usage.
 # --repair re-stages the staged copy (and re-installs the PATH binary) from
 # the patched CLI when they differ, then re-checks. It starts nothing.
+#
+# Limits, in the doctor's own words: it makes one probe call and reports what
+# that one call answered; it looks no further than the loopback gateway, so it
+# cannot say whether the provider beyond it is healthy; it repairs one fault
+# (a stale staged copy) and leaves every other fault on the screen with its fix.
 
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=rift_events.sh
 [ -f "$SCRIPT_DIR/rift_events.sh" ] && . "$SCRIPT_DIR/rift_events.sh"
+# shellcheck source=rift_patterns.sh
+[ -f "$SCRIPT_DIR/rift_patterns.sh" ] && . "$SCRIPT_DIR/rift_patterns.sh"
 
 WAZI_VERSION="3.0.0"
 WAZI_HOME="${WAZI_HOME:-$HOME/wazi}"
@@ -42,18 +49,34 @@ EGRESS_JSON="$HOME/.config/ai.wazicode.desktop/egress/egress.json"
 SERVICE_JSON="$HOME/.local/state/opencode/service.json"
 OC_BIN="${OC_BIN:-$HOME/.local/bin/opencode}"
 
+# Every check by name, as --only accepts it (a space or a hyphen between words).
+ALL_CHECKS="Xvfb engine patch staged-copy shims app service egress gateway probe"
+usage_error() {  # usage_error <message>; exit 2
+  echo "rift_doctor: $1" >&2
+  echo "usage: rift_doctor.sh [--no-probe] [--only a,b,c] [--json] [--repair]" >&2
+  echo "       --only accepts: $(echo "$ALL_CHECKS" | tr ' ' ',')" >&2
+  exit 2
+}
 DO_PROBE=1; DO_REPAIR=0; AS_JSON=0; ONLY=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --no-probe) DO_PROBE=0 ;;
     --repair) DO_REPAIR=1 ;;
     --json) AS_JSON=1 ;;
-    --only) shift; ONLY="$1" ;;
-    -h|--help) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "usage: rift_doctor.sh [--no-probe] [--only a,b,c] [--json] [--repair]" >&2; exit 2 ;;
+    --only) shift; [ $# -gt 0 ] || usage_error "--only needs a list of checks"; ONLY="$1" ;;
+    -h|--help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) usage_error "unknown option: $1" ;;
   esac
   shift
 done
+
+if [ -n "$ONLY" ]; then
+  IFS=',' read -r -a _wanted <<< "$ONLY"
+  for w in "${_wanted[@]}"; do
+    name="$(printf '%s' "$w" | tr ' ' '-')"
+    case " $ALL_CHECKS " in *" $name "*) ;; *) usage_error "--only: no check named '$w'" ;; esac
+  done
+fi
 
 RESULTS=()   # "name|status|detail|fix"
 FAILED=0
@@ -225,7 +248,7 @@ check_probe() {
   secs="$(rift_ms_diff_s "$t0" "$(date +%s%3N)")"
   if grep -q "FC_OK" "$out" 2>/dev/null; then
     record "probe" ok "answered FC_OK in ${secs}s"
-  elif { cat "$out" "$err"; } | grep -qiE 'free usage limit|provider\.free-limit'; then
+  elif { cat "$out" "$err"; } | rift_is_wall -; then
     record "probe" fail "free-tier window exhausted on the current exit (${secs}s)" \
       "bash $SCRIPT_DIR/start_wazi_app.sh heal  (waits for a fresh exit, bounces the app, probes again; the egress line says how many exits the app holds as burned)"
   else
@@ -243,8 +266,17 @@ check_xvfb; check_engine; check_patch; check_staged; check_shims; check_app; che
 if [ "$DO_REPAIR" -eq 1 ]; then
   # Re-stage, then re-run the checks that a re-stage can change.
   if repair_staged; then
-    RESULTS=(); FAILED=0
+    # Replace the rows a re-stage can change; every other row, and its failure, stays.
+    kept=(); row=""
+    for row in "${RESULTS[@]}"; do
+      case "${row%%|*}" in patch|"staged copy"|engine) ;; *) kept+=("$row") ;; esac
+    done
+    RESULTS=("${kept[@]}")
     check_patch; check_staged; check_engine
+    FAILED=0
+    for row in "${RESULTS[@]}"; do
+      case "$row" in *"|fail|"*) FAILED=$((FAILED+1)) ;; esac
+    done
     rift_emit doctor.rechecked "checks=patch,staged-copy,engine"
   fi
 fi

@@ -48,6 +48,15 @@ case_of "429 with free context" wall "HTTP 429 Too Many Requests: free usage lim
 case_of "rate limit with quota context" wall "rate limit exceeded for the anonymous quota"
 case_of "quota then 429" wall "quota window closed (429)"
 
+# A 429 is a whole number, and the context is a whole word (review round 1, F5).
+case_of "engine event line: input 4291 beside flash-free" other '{"timestamp":1769986429312,"tokens":{"input":4291},"modelID":"deepseek-v4.1-flash-free"}'
+case_of "14290 free requests remaining" other "14290 free requests remaining"
+case_of "4291 tokens used on the free tier" other "4291 tokens used on the free tier"
+case_of "x429 beside free" other "x429 free"
+case_of "429 beside flash-free only" other "HTTP 429 for deepseek-v4.1-flash-free"
+case_of "free-tier 429" wall "free-tier 429"
+case_of "status 429 for quota" wall "status 429 for quota"
+
 # A bare 429 is not the wall.
 case_of "bare 429" other "HTTP 429 Too Many Requests"
 case_of "bare 429, digits only" other "429"
@@ -79,7 +88,8 @@ holds "the smoke script asks the table" "grep -q 'rift_is_wall' '$S/wazi_quota_s
 holds "the agent task asks the table" "grep -A1 '^turn_hit_free_limit()' '$S/run_agent_task.sh' | grep -q 'rift_is_wall'"
 holds "the lifecycle probe asks the table" "grep -q 'rift_is_wall -' '$S/start_wazi_app.sh'"
 holds "the factory library asks the table" "grep -q 'rift_is_wall -' '$S/factory_common.sh'"
-holds "no inline copy of the wall regex is left in a consumer" "! grep -qE 'free usage limit\|provider|"429"\|' '$S/wazi_quota_smoke.sh' '$S/run_agent_task.sh' '$S/factory_common.sh' '$S/start_wazi_app.sh'"
+holds "the doctor's probe asks the table" "grep -q 'rift_is_wall -' '$S/rift_doctor.sh'"
+holds "no inline copy of the wall regex is left in a consumer" "! grep -qE 'free usage limit\\|provider\\.free-limit|\\\\b429\\\\b' '$S/wazi_quota_smoke.sh' '$S/run_agent_task.sh' '$S/factory_common.sh' '$S/start_wazi_app.sh' '$S/rift_doctor.sh'"
 # And the library really classifies through the table when it is sourced.
 T="$(mktemp -d /tmp/rift-patterns.XXXXXX)"
 printf 'HTTP 429 Too Many Requests\n' > "$T/bare.err"
