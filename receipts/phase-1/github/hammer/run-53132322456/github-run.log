@@ -1,0 +1,391 @@
+quota-smoke ﻿2027-01-01T11:31:24.7839023Z Current runner version: '2.338.2'
+quota-smoke 2027-01-01T11:31:24.7856237Z ##[group]Runner Image Provisioner
+quota-smoke 2027-01-01T11:31:24.7856977Z Hosted Compute Agent
+quota-smoke 2027-01-01T11:31:24.7857415Z Version: 20261207.648
+quota-smoke 2027-01-01T11:31:24.7857841Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+quota-smoke 2027-01-01T11:31:24.7858436Z Build Date: 2026-12-07T12:11:09Z
+quota-smoke 2027-01-01T11:31:24.7858921Z Worker ID: {2bb32e81-836b-4efa-aa00-8ea1d2cccd55}
+quota-smoke 2027-01-01T11:31:24.7859435Z Region: us-west-2
+quota-smoke 2027-01-01T11:31:24.7860155Z Cloud: AWS
+quota-smoke 2027-01-01T11:31:24.7860559Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:24.7861578Z ##[group]Operating System
+quota-smoke 2027-01-01T11:31:24.7862010Z Ubuntu
+quota-smoke 2027-01-01T11:31:24.7862373Z 26.04.1
+quota-smoke 2027-01-01T11:31:24.7862758Z LTS
+quota-smoke 2027-01-01T11:31:24.7863119Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:24.7863511Z ##[group]Runner Image
+quota-smoke 2027-01-01T11:31:24.7863924Z Image: ubuntu-26.04
+quota-smoke 2027-01-01T11:31:24.7864312Z Version: 20261214.36.1
+quota-smoke 2027-01-01T11:31:24.7865087Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+quota-smoke 2027-01-01T11:31:24.7866309Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+quota-smoke 2027-01-01T11:31:24.7866981Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:24.7867793Z ##[group]GITHUB_TOKEN Permissions
+quota-smoke 2027-01-01T11:31:24.7869285Z Contents: read
+quota-smoke 2027-01-01T11:31:24.7870360Z Metadata: read
+quota-smoke 2027-01-01T11:31:24.7870774Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:24.7872284Z Secret source: Actions
+quota-smoke 2027-01-01T11:31:24.7873027Z Cache mode: write
+quota-smoke 2027-01-01T11:31:24.7873509Z Prepare workflow directory
+quota-smoke 2027-01-01T11:31:24.8097976Z Prepare all required actions
+quota-smoke 2027-01-01T11:31:24.8147840Z Getting action download info
+quota-smoke 2027-01-01T11:31:25.2917742Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+quota-smoke 2027-01-01T11:31:26.0543578Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+quota-smoke 2027-01-01T11:31:26.1394629Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+quota-smoke 2027-01-01T11:31:26.3436487Z Complete job name: quota-smoke
+quota-smoke ﻿2027-01-01T11:31:26.4162148Z ##[group]Run actions/checkout@v4
+quota-smoke 2027-01-01T11:31:26.4163265Z with:
+quota-smoke 2027-01-01T11:31:26.4164058Z   repository: taniask1988-commits/rift
+quota-smoke 2027-01-01T11:31:26.4171577Z   token: ***
+quota-smoke 2027-01-01T11:31:26.4172358Z   ssh-strict: true
+quota-smoke 2027-01-01T11:31:26.4173163Z   ssh-user: git
+quota-smoke 2027-01-01T11:31:26.4173914Z   persist-credentials: true
+quota-smoke 2027-01-01T11:31:26.4174745Z   clean: true
+quota-smoke 2027-01-01T11:31:26.4175537Z   sparse-checkout-cone-mode: true
+quota-smoke 2027-01-01T11:31:26.4176450Z   fetch-depth: 1
+quota-smoke 2027-01-01T11:31:26.4177207Z   fetch-tags: false
+quota-smoke 2027-01-01T11:31:26.4177981Z   show-progress: true
+quota-smoke 2027-01-01T11:31:26.4178734Z   lfs: false
+quota-smoke 2027-01-01T11:31:26.4179645Z   submodules: false
+quota-smoke 2027-01-01T11:31:26.4180475Z   set-safe-directory: true
+quota-smoke 2027-01-01T11:31:26.4181383Z   allow-unsafe-pr-checkout: false
+quota-smoke 2027-01-01T11:31:26.4182558Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:26.5002298Z Syncing repository: taniask1988-commits/rift
+quota-smoke 2027-01-01T11:31:26.5005232Z ##[group]Getting Git version info
+quota-smoke 2027-01-01T11:31:26.5006366Z Working directory is '/home/runner/work/rift/rift'
+quota-smoke 2027-01-01T11:31:26.5008314Z [command]/usr/bin/git version
+quota-smoke 2027-01-01T11:31:26.5009203Z git version 2.56.1
+quota-smoke 2027-01-01T11:31:26.5012436Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:26.5017290Z Temporarily overriding HOME='/home/runner/work/_temp/4e90a496-9fb9-487b-9957-20390a43fd2b' before making global git config changes
+quota-smoke 2027-01-01T11:31:26.5020076Z Adding repository directory to the temporary git global config as a safe directory
+quota-smoke 2027-01-01T11:31:26.5022315Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rift/rift
+quota-smoke 2027-01-01T11:31:26.5119785Z Deleting the contents of '/home/runner/work/rift/rift'
+quota-smoke 2027-01-01T11:31:26.5128043Z ##[group]Initializing the repository
+quota-smoke 2027-01-01T11:31:26.5134803Z [command]/usr/bin/git init /home/runner/work/rift/rift
+quota-smoke 2027-01-01T11:31:26.6014369Z hint: Using 'master' as the name for the initial branch. This default branch name
+quota-smoke 2027-01-01T11:31:26.6016288Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+quota-smoke 2027-01-01T11:31:26.6017917Z hint: to use in all of your new repositories, which will suppress this warning,
+quota-smoke 2027-01-01T11:31:26.6019110Z hint: call:
+quota-smoke 2027-01-01T11:31:26.6020048Z hint:
+quota-smoke 2027-01-01T11:31:26.6020962Z hint: 	git config --global init.defaultBranch <name>
+quota-smoke 2027-01-01T11:31:26.6021953Z hint:
+quota-smoke 2027-01-01T11:31:26.6022951Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+quota-smoke 2027-01-01T11:31:26.6024418Z hint: 'development'. The just-created branch can be renamed via this command:
+quota-smoke 2027-01-01T11:31:26.6025604Z hint:
+quota-smoke 2027-01-01T11:31:26.6026344Z hint: 	git branch -m <name>
+quota-smoke 2027-01-01T11:31:26.6027138Z hint:
+quota-smoke 2027-01-01T11:31:26.6028184Z hint: Disable this message with "git config set advice.defaultBranchName false"
+quota-smoke 2027-01-01T11:31:26.6044004Z Initialized empty Git repository in /home/runner/work/rift/rift/.git/
+quota-smoke 2027-01-01T11:31:26.6052842Z [command]/usr/bin/git remote add origin https://github.com/taniask1988-commits/rift
+quota-smoke 2027-01-01T11:31:26.6128469Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:26.6130360Z ##[group]Disabling automatic garbage collection
+quota-smoke 2027-01-01T11:31:26.6131598Z [command]/usr/bin/git config --local gc.auto 0
+quota-smoke 2027-01-01T11:31:26.6163208Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:26.6165010Z ##[group]Setting up auth
+quota-smoke 2027-01-01T11:31:26.6167517Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+quota-smoke 2027-01-01T11:31:26.6190450Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+quota-smoke 2027-01-01T11:31:26.8184739Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+quota-smoke 2027-01-01T11:31:26.8207530Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+quota-smoke 2027-01-01T11:31:26.8385208Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+quota-smoke 2027-01-01T11:31:26.8406446Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+quota-smoke 2027-01-01T11:31:26.8578694Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+quota-smoke 2027-01-01T11:31:26.8604010Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:26.8604836Z ##[group]Fetching the repository
+quota-smoke 2027-01-01T11:31:26.8610174Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b934289c5523cf48289cd453d9eaf47ac6c4ab9d:refs/remotes/origin/phase-1
+quota-smoke 2027-01-01T11:31:27.3189956Z From https://github.com/taniask1988-commits/rift
+quota-smoke 2027-01-01T11:31:27.3190840Z  * [new ref]         b934289c5523cf48289cd453d9eaf47ac6c4ab9d -> origin/phase-1
+quota-smoke 2027-01-01T11:31:27.3200854Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:27.3201537Z ##[group]Determining the checkout info
+quota-smoke 2027-01-01T11:31:27.3202264Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:27.3202755Z [command]/usr/bin/git sparse-checkout disable
+quota-smoke 2027-01-01T11:31:27.3265461Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+quota-smoke 2027-01-01T11:31:27.3285025Z ##[group]Checking out the ref
+quota-smoke 2027-01-01T11:31:27.3288784Z [command]/usr/bin/git checkout --progress --force -B phase-1 refs/remotes/origin/phase-1
+quota-smoke 2027-01-01T11:31:27.3696596Z Switched to a new branch 'phase-1'
+quota-smoke 2027-01-01T11:31:27.3707076Z branch 'phase-1' set up to track 'origin/phase-1'.
+quota-smoke 2027-01-01T11:31:27.3710980Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:27.3761487Z [command]/usr/bin/git log -1 --format=%H
+quota-smoke 2027-01-01T11:31:27.3778530Z b934289c5523cf48289cd453d9eaf47ac6c4ab9d
+quota-smoke ﻿2027-01-01T11:31:27.3954047Z ##[group]Run actions/cache@v4
+quota-smoke 2027-01-01T11:31:27.3954425Z with:
+quota-smoke 2027-01-01T11:31:27.3954690Z   path: ~/.local/bin/opencode
+quota-smoke ~/wazi
+quota-smoke 
+quota-smoke 2027-01-01T11:31:27.3955021Z   key: wazi-app-3.0.0-v1
+quota-smoke 2027-01-01T11:31:27.3955307Z   enableCrossOsArchive: false
+quota-smoke 2027-01-01T11:31:27.3955608Z   fail-on-cache-miss: false
+quota-smoke 2027-01-01T11:31:27.3956017Z   lookup-only: false
+quota-smoke 2027-01-01T11:31:27.3956269Z   save-always: false
+quota-smoke 2027-01-01T11:31:27.3956553Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:27.4731625Z (node:2309) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+quota-smoke 2027-01-01T11:31:27.4732657Z (Use `node --trace-deprecation ...` to show where the warning was created)
+quota-smoke 2027-01-01T11:31:27.7572934Z Cache hit for: wazi-app-3.0.0-v1
+quota-smoke 2027-01-01T11:31:27.7649817Z (node:2309) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+quota-smoke 2027-01-01T11:31:29.0888518Z Received 0 of 432672207 (0.0%), 0.0 MBs/sec
+quota-smoke 2027-01-01T11:31:30.0887427Z Received 88080384 of 432672207 (20.4%), 42.0 MBs/sec
+quota-smoke 2027-01-01T11:31:31.0891344Z Received 213909504 of 432672207 (49.4%), 68.0 MBs/sec
+quota-smoke 2027-01-01T11:31:32.0903267Z Received 318767104 of 432672207 (73.7%), 75.9 MBs/sec
+quota-smoke 2027-01-01T11:31:33.0912767Z Received 420089295 of 432672207 (97.1%), 80.1 MBs/sec
+quota-smoke 2027-01-01T11:31:34.0914802Z Received 428477903 of 432672207 (99.0%), 68.1 MBs/sec
+quota-smoke 2027-01-01T11:31:35.0920578Z Received 428477903 of 432672207 (99.0%), 58.3 MBs/sec
+quota-smoke 2027-01-01T11:31:36.0922395Z Received 428477903 of 432672207 (99.0%), 51.1 MBs/sec
+quota-smoke 2027-01-01T11:31:37.0932143Z Received 428477903 of 432672207 (99.0%), 45.4 MBs/sec
+quota-smoke 2027-01-01T11:31:37.6083855Z Received 432672207 of 432672207 (100.0%), 43.3 MBs/sec
+quota-smoke 2027-01-01T11:31:37.6085093Z Cache Size: ~413 MB (432672207 B)
+quota-smoke 2027-01-01T11:31:37.6196560Z [command]/usr/bin/tar -xf /home/runner/work/_temp/e475bf6c-b25c-4635-9da5-c4d79062d28b/cache.tzst -P -C /home/runner/work/rift/rift --use-compress-program unzstd
+quota-smoke 2027-01-01T11:31:38.6907170Z Cache restored successfully
+quota-smoke 2027-01-01T11:31:38.7095090Z Cache restored from key: wazi-app-3.0.0-v1
+quota-smoke ﻿2027-01-01T11:31:38.7191077Z ##[group]Run bash .github/scripts/install_wazi_cli.sh
+quota-smoke 2027-01-01T11:31:38.7191672Z [36;1mbash .github/scripts/install_wazi_cli.sh[0m
+quota-smoke 2027-01-01T11:31:39.0331462Z shell: /usr/bin/bash -e {0}
+quota-smoke 2027-01-01T11:31:39.0332100Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:39.1772814Z Wazi Code app 3.0.0 already installed (cache hit); skipping download+patch.
+quota-smoke 2027-01-01T11:31:39.3470962Z installed opencode: opencode v3.0.0
+quota-smoke 2027-01-01T11:31:39.3506593Z Wazi Code app install complete (engine + egress runtime).
+quota-smoke ﻿2027-01-01T11:31:39.3539042Z ##[group]Run bash .github/scripts/start_wazi_app.sh
+quota-smoke 2027-01-01T11:31:39.3539905Z [36;1mbash .github/scripts/start_wazi_app.sh[0m
+quota-smoke 2027-01-01T11:31:39.3570227Z shell: /usr/bin/bash -e {0}
+quota-smoke 2027-01-01T11:31:39.3570647Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:43.6376387Z [wazi-app] app launched on display :99 (log: /tmp/wazi-app.log).
+quota-smoke 2027-01-01T11:31:51.6180274Z [wazi-app] engine probe passed (pass 1); routing=True autoRotate=True rotations=0 active_transport=direct exit_ip=-
+quota-smoke ﻿2027-01-01T11:31:51.6788373Z ##[group]Run opencode --version
+quota-smoke 2027-01-01T11:31:51.6788719Z [36;1mopencode --version[0m
+quota-smoke 2027-01-01T11:31:51.6789218Z [36;1mopencode models | grep -E 'deepseek-v4.1-flash-free|muse-ember'[0m
+quota-smoke 2027-01-01T11:31:51.6817756Z shell: /usr/bin/bash -e {0}
+quota-smoke 2027-01-01T11:31:51.6818090Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:51.7500478Z opencode v3.0.0
+quota-smoke 2027-01-01T11:31:51.8357711Z opencode/deepseek-v4.1-flash-free
+quota-smoke 2027-01-01T11:31:51.8361650Z opencode/muse-ember-1.1-free
+quota-smoke ﻿2027-01-01T11:31:51.8414772Z ##[group]Run bash .github/scripts/wazi_quota_smoke.sh
+quota-smoke 2027-01-01T11:31:51.8415154Z [36;1mbash .github/scripts/wazi_quota_smoke.sh[0m
+quota-smoke 2027-01-01T11:31:51.8443975Z shell: /usr/bin/bash -e {0}
+quota-smoke 2027-01-01T11:31:51.8444259Z env:
+quota-smoke 2027-01-01T11:31:51.8444591Z   WAZI_SMOKE_CALLS: 150
+quota-smoke 2027-01-01T11:31:51.8444962Z   WAZI_SMOKE_MODEL: opencode/deepseek-v4.1-flash-free#high
+quota-smoke 2027-01-01T11:31:51.8445298Z ##[endgroup]
+quota-smoke 2027-01-01T11:31:51.8629137Z === Wazi quota smoke: 150 attached calls on opencode/deepseek-v4.1-flash-free#high ===
+quota-smoke 2027-01-01T11:31:54.8352073Z call   1/150: ok
+quota-smoke 2027-01-01T11:31:58.4891771Z call   2/150: ok
+quota-smoke 2027-01-01T11:32:01.8236978Z call   3/150: ok
+quota-smoke 2027-01-01T11:32:05.1250024Z call   4/150: ok
+quota-smoke 2027-01-01T11:32:09.4909870Z call   5/150: ok
+quota-smoke 2027-01-01T11:32:11.2325033Z call   6/150: ok
+quota-smoke 2027-01-01T11:32:13.5434045Z call   7/150: ok
+quota-smoke 2027-01-01T11:32:16.3441900Z call   8/150: ok
+quota-smoke 2027-01-01T11:32:18.9634407Z call   9/150: ok
+quota-smoke 2027-01-01T11:32:21.5470633Z call  10/150: ok
+quota-smoke 2027-01-01T11:32:24.3904652Z call  11/150: ok
+quota-smoke 2027-01-01T11:32:27.5612329Z call  12/150: ok
+quota-smoke 2027-01-01T11:32:37.4564231Z call  13/150: ok
+quota-smoke 2027-01-01T11:32:39.8136534Z call  14/150: ok
+quota-smoke 2027-01-01T11:32:45.1818197Z call  15/150: ok
+quota-smoke 2027-01-01T11:32:48.6016600Z call  16/150: ok
+quota-smoke 2027-01-01T11:32:51.6175163Z call  17/150: ok
+quota-smoke 2027-01-01T11:32:53.8328391Z call  18/150: ok
+quota-smoke 2027-01-01T11:32:56.0236707Z call  19/150: ok
+quota-smoke 2027-01-01T11:32:58.7897761Z call  20/150: ok
+quota-smoke 2027-01-01T11:33:00.9212013Z call  21/150: ok
+quota-smoke 2027-01-01T11:33:03.1361835Z call  22/150: ok
+quota-smoke 2027-01-01T11:33:05.7101899Z call  23/150: ok
+quota-smoke 2027-01-01T11:33:08.2864001Z call  24/150: ok
+quota-smoke 2027-01-01T11:33:10.6368229Z call  25/150: ok
+quota-smoke 2027-01-01T11:33:13.0302311Z call  26/150: ok
+quota-smoke 2027-01-01T11:33:15.2297824Z call  27/150: ok
+quota-smoke 2027-01-01T11:33:18.9564810Z call  28/150: ok
+quota-smoke 2027-01-01T11:33:21.7250352Z call  29/150: ok
+quota-smoke 2027-01-01T11:33:23.7055962Z call  30/150: ok
+quota-smoke 2027-01-01T11:33:26.9536526Z call  31/150: ok
+quota-smoke 2027-01-01T11:33:29.0664527Z call  32/150: ok
+quota-smoke 2027-01-01T11:33:31.3884840Z call  33/150: ok
+quota-smoke 2027-01-01T11:33:34.4029312Z call  34/150: ok
+quota-smoke 2027-01-01T11:33:37.0486068Z call  35/150: ok
+quota-smoke 2027-01-01T11:33:39.5252648Z call  36/150: ok
+quota-smoke 2027-01-01T11:33:42.4763227Z call  37/150: ok
+quota-smoke 2027-01-01T11:33:45.3354284Z call  38/150: ok
+quota-smoke 2027-01-01T11:33:45.7850302Z call  39/150: free-tier window hit — app self-heal engaged
+quota-smoke 2027-01-01T11:33:56.0089300Z [wazi-app] rotation completed (count 0 -> 1).
+quota-smoke 2027-01-01T11:33:56.0689181Z [wazi-app] bouncing the Wazi app (engine re-binds through the active exit)...
+quota-smoke 2027-01-01T11:33:58.4299772Z [wazi-app] app launched on display :99 (log: /tmp/wazi-app.log).
+quota-smoke 2027-01-01T11:34:22.7037512Z [wazi-app] heal verified; routing=True autoRotate=True rotations=1 active_transport=WARP built-in (MASQUE) exit_ip=104.28.201.158
+quota-smoke 2027-01-01T11:34:25.2323235Z call  39/150: healed (fresh exit)
+quota-smoke 2027-01-01T11:34:27.6607450Z call  40/150: ok
+quota-smoke 2027-01-01T11:34:30.7577922Z call  41/150: ok
+quota-smoke 2027-01-01T11:34:33.3705905Z call  42/150: ok
+quota-smoke 2027-01-01T11:34:36.1756056Z call  43/150: ok
+quota-smoke 2027-01-01T11:34:39.1603534Z call  44/150: ok
+quota-smoke 2027-01-01T11:34:42.0523034Z call  45/150: ok
+quota-smoke 2027-01-01T11:34:45.7150758Z call  46/150: ok
+quota-smoke 2027-01-01T11:34:47.9952573Z call  47/150: ok
+quota-smoke 2027-01-01T11:34:50.4972292Z call  48/150: ok
+quota-smoke 2027-01-01T11:34:52.9197349Z call  49/150: ok
+quota-smoke 2027-01-01T11:34:55.4958485Z call  50/150: ok
+quota-smoke 2027-01-01T11:34:58.9283826Z call  51/150: ok
+quota-smoke 2027-01-01T11:35:01.1904690Z call  52/150: ok
+quota-smoke 2027-01-01T11:35:03.5550441Z call  53/150: ok
+quota-smoke 2027-01-01T11:35:07.6976464Z call  54/150: ok
+quota-smoke 2027-01-01T11:35:10.4392239Z call  55/150: ok
+quota-smoke 2027-01-01T11:35:13.6729790Z call  56/150: ok
+quota-smoke 2027-01-01T11:35:24.0490724Z call  57/150: ok
+quota-smoke 2027-01-01T11:35:27.5049372Z call  58/150: ok
+quota-smoke 2027-01-01T11:35:31.5566171Z call  59/150: ok
+quota-smoke 2027-01-01T11:35:33.7893012Z call  60/150: ok
+quota-smoke 2027-01-01T11:35:37.3897486Z call  61/150: ok
+quota-smoke 2027-01-01T11:35:39.8191391Z call  62/150: ok
+quota-smoke 2027-01-01T11:35:43.0412015Z call  63/150: ok
+quota-smoke 2027-01-01T11:35:45.8264995Z call  64/150: ok
+quota-smoke 2027-01-01T11:35:48.3331060Z call  65/150: ok
+quota-smoke 2027-01-01T11:35:50.7637754Z call  66/150: ok
+quota-smoke 2027-01-01T11:35:53.2102105Z call  67/150: ok
+quota-smoke 2027-01-01T11:35:55.6017405Z call  68/150: ok
+quota-smoke 2027-01-01T11:36:08.0314120Z call  69/150: ok
+quota-smoke 2027-01-01T11:36:18.6688754Z call  70/150: ok
+quota-smoke 2027-01-01T11:36:21.1626583Z call  71/150: ok
+quota-smoke 2027-01-01T11:36:23.6023916Z call  72/150: ok
+quota-smoke 2027-01-01T11:36:26.3556511Z call  73/150: ok
+quota-smoke 2027-01-01T11:36:28.8124163Z call  74/150: ok
+quota-smoke 2027-01-01T11:36:32.0507295Z call  75/150: ok
+quota-smoke 2027-01-01T11:36:34.5115870Z call  76/150: ok
+quota-smoke 2027-01-01T11:36:36.9265025Z call  77/150: ok
+quota-smoke 2027-01-01T11:36:39.8036657Z call  78/150: ok
+quota-smoke 2027-01-01T11:36:42.3003160Z call  79/150: ok
+quota-smoke 2027-01-01T11:36:44.4506290Z call  80/150: ok
+quota-smoke 2027-01-01T11:36:48.1903136Z call  81/150: ok
+quota-smoke 2027-01-01T11:36:50.7812490Z call  82/150: ok
+quota-smoke 2027-01-01T11:36:53.4049729Z call  83/150: ok
+quota-smoke 2027-01-01T11:36:57.5976752Z call  84/150: ok
+quota-smoke 2027-01-01T11:36:58.0723738Z call  85/150: free-tier window hit — app self-heal engaged
+quota-smoke 2027-01-01T11:37:08.2915536Z [wazi-app] rotation completed (count 2 -> 3).
+quota-smoke 2027-01-01T11:37:08.3459395Z [wazi-app] bouncing the Wazi app (engine re-binds through the active exit)...
+quota-smoke 2027-01-01T11:37:10.6956252Z [wazi-app] app launched on display :99 (log: /tmp/wazi-app.log).
+quota-smoke 2027-01-01T11:37:36.9556567Z [wazi-app] heal verified; routing=True autoRotate=True rotations=4 active_transport=WARP built-in (MASQUE) exit_ip=104.28.201.155
+quota-smoke 2027-01-01T11:37:39.2588934Z call  85/150: healed (fresh exit)
+quota-smoke 2027-01-01T11:37:42.3487198Z call  86/150: ok
+quota-smoke 2027-01-01T11:37:44.8124271Z call  87/150: ok
+quota-smoke 2027-01-01T11:37:48.8678084Z call  88/150: ok
+quota-smoke 2027-01-01T11:37:51.4725578Z call  89/150: ok
+quota-smoke 2027-01-01T11:37:54.4895500Z call  90/150: ok
+quota-smoke 2027-01-01T11:37:57.3668323Z call  91/150: ok
+quota-smoke 2027-01-01T11:37:59.9683770Z call  92/150: ok
+quota-smoke 2027-01-01T11:38:02.4281304Z call  93/150: ok
+quota-smoke 2027-01-01T11:38:05.1605883Z call  94/150: ok
+quota-smoke 2027-01-01T11:38:07.5977466Z call  95/150: ok
+quota-smoke 2027-01-01T11:38:09.8792231Z call  96/150: ok
+quota-smoke 2027-01-01T11:38:12.2651255Z call  97/150: ok
+quota-smoke 2027-01-01T11:38:14.4773916Z call  98/150: ok
+quota-smoke 2027-01-01T11:38:18.8798286Z call  99/150: ok
+quota-smoke 2027-01-01T11:38:22.4948137Z call 100/150: ok
+quota-smoke 2027-01-01T11:38:24.6505786Z call 101/150: ok
+quota-smoke 2027-01-01T11:38:30.0989662Z call 102/150: ok
+quota-smoke 2027-01-01T11:38:32.7668799Z call 103/150: ok
+quota-smoke 2027-01-01T11:38:44.1341847Z call 104/150: ok
+quota-smoke 2027-01-01T11:38:47.1590117Z call 105/150: ok
+quota-smoke 2027-01-01T11:38:50.1653123Z call 106/150: ok
+quota-smoke 2027-01-01T11:38:53.1431795Z call 107/150: ok
+quota-smoke 2027-01-01T11:38:56.6296698Z call 108/150: ok
+quota-smoke 2027-01-01T11:38:59.0636857Z call 109/150: ok
+quota-smoke 2027-01-01T11:39:01.3178309Z call 110/150: ok
+quota-smoke 2027-01-01T11:39:04.2294676Z call 111/150: ok
+quota-smoke 2027-01-01T11:39:07.1229987Z call 112/150: ok
+quota-smoke 2027-01-01T11:39:09.5422492Z call 113/150: ok
+quota-smoke 2027-01-01T11:39:12.1995768Z call 114/150: ok
+quota-smoke 2027-01-01T11:39:14.5776708Z call 115/150: ok
+quota-smoke 2027-01-01T11:39:16.7248158Z call 116/150: ok
+quota-smoke 2027-01-01T11:39:19.5544690Z call 117/150: ok
+quota-smoke 2027-01-01T11:39:22.6571586Z call 118/150: ok
+quota-smoke 2027-01-01T11:39:26.2146758Z call 119/150: ok
+quota-smoke 2027-01-01T11:39:29.4248834Z call 120/150: ok
+quota-smoke 2027-01-01T11:39:31.7801610Z call 121/150: ok
+quota-smoke 2027-01-01T11:39:34.2284957Z call 122/150: ok
+quota-smoke 2027-01-01T11:39:44.9226487Z call 123/150: ok
+quota-smoke 2027-01-01T11:39:47.0802846Z call 124/150: ok
+quota-smoke 2027-01-01T11:39:50.1415554Z call 125/150: ok
+quota-smoke 2027-01-01T11:40:01.8147673Z call 126/150: ok
+quota-smoke 2027-01-01T11:40:04.6298312Z call 127/150: ok
+quota-smoke 2027-01-01T11:40:07.3205236Z call 128/150: ok
+quota-smoke 2027-01-01T11:40:09.8835623Z call 129/150: ok
+quota-smoke 2027-01-01T11:40:10.3235875Z call 130/150: free-tier window hit — app self-heal engaged
+quota-smoke 2027-01-01T11:40:25.5642526Z [wazi-app] rotation completed (count 4 -> 5).
+quota-smoke 2027-01-01T11:40:25.6176069Z [wazi-app] bouncing the Wazi app (engine re-binds through the active exit)...
+quota-smoke 2027-01-01T11:40:27.9734843Z [wazi-app] app launched on display :99 (log: /tmp/wazi-app.log).
+quota-smoke 2027-01-01T11:40:54.3141436Z [wazi-app] heal verified; routing=True autoRotate=True rotations=6 active_transport=WARP built-in (MASQUE) exit_ip=104.28.233.157
+quota-smoke 2027-01-01T11:40:57.1725998Z call 130/150: healed (fresh exit)
+quota-smoke 2027-01-01T11:40:59.2663639Z call 131/150: ok
+quota-smoke 2027-01-01T11:41:01.9194851Z call 132/150: ok
+quota-smoke 2027-01-01T11:41:05.0198764Z call 133/150: ok
+quota-smoke 2027-01-01T11:41:07.6793919Z call 134/150: ok
+quota-smoke 2027-01-01T11:41:10.1572811Z call 135/150: ok
+quota-smoke 2027-01-01T11:41:23.4712479Z call 136/150: ok
+quota-smoke 2027-01-01T11:41:26.6406913Z call 137/150: ok
+quota-smoke 2027-01-01T11:41:29.1931605Z call 138/150: ok
+quota-smoke 2027-01-01T11:41:32.0326434Z call 139/150: ok
+quota-smoke 2027-01-01T11:41:34.2779348Z call 140/150: ok
+quota-smoke 2027-01-01T11:41:36.4899347Z call 141/150: ok
+quota-smoke 2027-01-01T11:41:38.7175318Z call 142/150: ok
+quota-smoke 2027-01-01T11:41:41.0469882Z call 143/150: ok
+quota-smoke 2027-01-01T11:41:43.5873628Z call 144/150: ok
+quota-smoke 2027-01-01T11:41:46.2423254Z call 145/150: ok
+quota-smoke 2027-01-01T11:41:49.0877856Z call 146/150: ok
+quota-smoke 2027-01-01T11:41:52.0288116Z call 147/150: ok
+quota-smoke 2027-01-01T11:41:54.5992525Z call 148/150: ok
+quota-smoke 2027-01-01T11:41:57.1290403Z call 149/150: ok
+quota-smoke 2027-01-01T11:41:59.6585521Z call 150/150: ok
+quota-smoke 2027-01-01T11:41:59.6897131Z === Wazi quota smoke summary ===
+quota-smoke 2027-01-01T11:41:59.6898671Z calls_ok: 147/150
+quota-smoke 2027-01-01T11:41:59.6898967Z calls_healed_after_rotation: 3
+quota-smoke 2027-01-01T11:41:59.6899296Z calls_failed: 0
+quota-smoke 2027-01-01T11:41:59.6899750Z calls_answered: 150/150
+quota-smoke 2027-01-01T11:41:59.6900014Z app_rotations_during_run: 0 -> 6
+quota-smoke 2027-01-01T11:41:59.7036264Z exit_ips_seen: 104.28.201.158 104.28.233.155 104.28.233.158 104.28.201.155 104.28.233.157
+quota-smoke 2027-01-01T11:41:59.7036960Z elapsed_s: 608
+quota-smoke 2027-01-01T11:41:59.7037281Z events_file: /tmp/wazi-smoke/events.jsonl
+quota-smoke 2027-01-01T11:41:59.7037674Z events_complete: yes (1 run.begin, 1 run.summary)
+quota-smoke 2027-01-01T11:41:59.7037947Z stopped_early: no
+quota-smoke 2027-01-01T11:41:59.7038530Z VERDICT: PASS — every call answered; quota never stopped the workload.
+quota-smoke ﻿2027-01-01T11:41:59.7121402Z ##[group]Run actions/upload-artifact@v4
+quota-smoke 2027-01-01T11:41:59.7121727Z with:
+quota-smoke 2027-01-01T11:41:59.7121937Z   name: wazi-quota-smoke-53132322456
+quota-smoke 2027-01-01T11:41:59.7122211Z   retention-days: 7
+quota-smoke 2027-01-01T11:41:59.7122472Z   path: /tmp/wazi-smoke/
+quota-smoke 2027-01-01T11:41:59.7122715Z   if-no-files-found: ignore
+quota-smoke 2027-01-01T11:41:59.7122946Z   compression-level: 6
+quota-smoke 2027-01-01T11:41:59.7123173Z   overwrite: false
+quota-smoke 2027-01-01T11:41:59.7123498Z   include-hidden-files: false
+quota-smoke 2027-01-01T11:41:59.7123829Z ##[endgroup]
+quota-smoke 2027-01-01T11:41:59.8367825Z (node:12545) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+quota-smoke 2027-01-01T11:41:59.8368890Z (Use `node --trace-deprecation ...` to show where the warning was created)
+quota-smoke 2027-01-01T11:41:59.8653368Z With the provided path, there will be 302 files uploaded
+quota-smoke 2027-01-01T11:41:59.8657532Z Artifact name is valid!
+quota-smoke 2027-01-01T11:41:59.8658089Z Root directory input is valid!
+quota-smoke 2027-01-01T11:42:00.2143229Z Beginning upload of artifact content to blob storage
+quota-smoke 2027-01-01T11:42:00.3633451Z (node:12545) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+quota-smoke 2027-01-01T11:42:00.8433045Z Uploaded bytes 45510
+quota-smoke 2027-01-01T11:42:00.9319924Z Finished uploading artifact content to blob storage!
+quota-smoke 2027-01-01T11:42:00.9321918Z SHA256 digest of uploaded artifact zip is 4cbaa4a4e6d6d11c31a887cb5650585c961786abcc2c4942896f4a4e4883c5d6
+quota-smoke 2027-01-01T11:42:00.9322799Z Finalizing artifact upload
+quota-smoke 2027-01-01T11:42:01.3024543Z Artifact wazi-quota-smoke-53132322456.zip successfully finalized. Artifact ID 18397739954
+quota-smoke 2027-01-01T11:42:01.3025523Z Artifact wazi-quota-smoke-53132322456 has been successfully uploaded! Final size is 45510 bytes. Artifact ID is 18397739954
+quota-smoke 2027-01-01T11:42:01.3030087Z Artifact download URL: https://github.com/taniask1988-commits/rift/actions/runs/53132322456/artifacts/18397739954
+quota-smoke ﻿2027-01-01T11:42:01.3183250Z Post job cleanup.
+quota-smoke 2027-01-01T11:42:01.4000701Z Cache hit occurred on the primary key wazi-app-3.0.0-v1, not saving cache.
+quota-smoke 2027-01-01T11:42:01.4001639Z (node:12558) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+quota-smoke 2027-01-01T11:42:01.4002177Z (Use `node --trace-deprecation ...` to show where the warning was created)
+quota-smoke ﻿2027-01-01T11:42:01.4091471Z Post job cleanup.
+quota-smoke 2027-01-01T11:42:01.4704966Z [command]/usr/bin/git version
+quota-smoke 2027-01-01T11:42:01.4733386Z git version 2.56.1
+quota-smoke 2027-01-01T11:42:01.4758991Z Temporarily overriding HOME='/home/runner/work/_temp/04b96594-7871-44c5-a622-2c53d41dbb40' before making global git config changes
+quota-smoke 2027-01-01T11:42:01.4760396Z Adding repository directory to the temporary git global config as a safe directory
+quota-smoke 2027-01-01T11:42:01.4761657Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rift/rift
+quota-smoke 2027-01-01T11:42:01.4788877Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+quota-smoke 2027-01-01T11:42:01.4815901Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+quota-smoke 2027-01-01T11:42:01.5044483Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+quota-smoke 2027-01-01T11:42:01.5063535Z http.https://github.com/.extraheader
+quota-smoke 2027-01-01T11:42:01.5070865Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+quota-smoke 2027-01-01T11:42:01.5096924Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+quota-smoke 2027-01-01T11:42:01.5370054Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+quota-smoke 2027-01-01T11:42:01.5397423Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+quota-smoke ﻿2027-01-01T11:42:01.5732662Z Cleaning up orphan processes
+quota-smoke 2027-01-01T11:42:01.5951777Z Terminate orphan process: pid (2390) (Xvfb)
+quota-smoke 2027-01-01T11:42:01.6016552Z Terminate orphan process: pid (10992) (ai.wazicode)
+quota-smoke 2027-01-01T11:42:01.6061349Z Terminate orphan process: pid (11277) (opencode-cli)
+quota-smoke 2027-01-01T11:42:01.6231792Z Terminate orphan process: pid (11295) (chrome_crashpad_handler)
+quota-smoke 2027-01-01T11:42:01.6279181Z Terminate orphan process: pid (11376) (usque)
+quota-smoke 2027-01-01T11:42:01.6330654Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -17,9 +17,11 @@ engine and the egress, and orchestrates around it.
 > [docs/runtime-provenance.md](docs/runtime-provenance.md), and proves the result from raw
 > evidence, recounted independently:
 >
-> - **GitHub runner, 150 calls on the final code: 150 of 150 answered, 0 failed, 4 heals**
->   (run `53102642410`; 58–318 s per heal on that runner, two of them verified on the second
->   probe). **Linux sandbox, 150 calls: 150 of 150 answered, 0 failed** earlier in the phase
+> - **GitHub runner, 150 calls on the shipped code: 150 of 150 answered, 0 failed, 3 heals**
+>   (run `53132322456`; 37–44 s per heal). Two earlier runs of the shipped code on a runner
+>   whose exit pool was burned for a while ended 76 of 150 and 148 of 150; they are kept too,
+>   and they are why the heal now waits 600 s for a rotation and a call gets a second heal.
+>   **Linux sandbox, 150 calls: 150 of 150 answered, 0 failed** earlier in the phase
 >   (4 heals); the final code's sandbox runs met an exit pool the app held as burned and
 >   stopped by the stop rule (`receipts/phase-1/sandbox/`).
 > - **A heal no longer gives up early.** The template probed once after a bounce and failed the
@@ -38,7 +40,7 @@ engine and the egress, and orchestrates around it.
 >   copy.
 >
 > Each rule is checked on scripted fakes and in a model of the heal that visits every answer
-> sequence the budgets allow, and each check was made to fail on a planted defect (42 of them,
+> sequence the budgets allow, and each check was made to fail on a planted defect (43 of them,
 > kept under `verify/red/`). The numbers are in [docs/baseline.md](docs/baseline.md). The
 > plan for the later phases (bridge daemon, relay server, mobile app) is [BRIEF.md](BRIEF.md).
 

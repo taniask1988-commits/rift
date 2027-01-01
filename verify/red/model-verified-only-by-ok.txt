@@ -1,4 +1,4 @@
-# red run for model-verified-only-by-ok, seeded by scripts/seed_red.py from bb89cb7
+# red run for model-verified-only-by-ok, seeded by scripts/seed_red.py from b934289
 # defect: the modelled heal reports verified on any answer but other
 # file: verify/heal_model.py
 # command (in a git-archive copy): python3 -I verify/heal_model.py

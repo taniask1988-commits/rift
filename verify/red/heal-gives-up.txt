@@ -1,4 +1,4 @@
-# red run for heal-gives-up, seeded by scripts/seed_red.py from bb89cb7
+# red run for heal-gives-up, seeded by scripts/seed_red.py from b934289
 # defect: the heal probes once after a bounce and gives up (the template's phase-0 behaviour)
 # file: .github/scripts/start_wazi_app.sh
 # command (in a git-archive copy): UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh

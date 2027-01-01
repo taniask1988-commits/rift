@@ -192,6 +192,8 @@ real scripts against a scripted fake engine and fake app. Receipts live under
 | GitHub `53096405162` | `79d426f` | 150 | 147 | 3 | **0** | 39, 86, 127 | 0 → 6 | 524 s | **PASS** | PASS: every call answered with its own marker |
 | GitHub `53102642410` | `2b863b5` | 150 | 146 | 4 | **0** | 39, 41, 89, 137 | 0 → 8 | 1139 s | **PASS** | PASS: every call answered with its own marker |
 | GitHub `53124736103` | `2ea4489` (the shipped smoke script, before the wait was lengthened) | 79 attempted (stopped) | 74 | 2 | **3** | 40, 54, 78 (call 79 failed without the wall) | 0 → 4 | 1528 s | FAIL | stopped by the rule; two heals timed out at 240 s with no rotation, and the rotation for call 40 landed at 250 s |
+| GitHub `53129260847` | `bb89cb7` (rotation wait 600 s, one heal per call) | 150 | 143 | 5 | **2** | 39, 59, 85, 117, 136, 137, 138 | 0 → 6 | about 22 min | FAIL | 148 of 150: call 136 met three exits already at the wall in a row, call 137 saw no rotation for 600 s, call 138 healed 25 s later |
+| GitHub `53132322456` | `b934289` (**the shipped code**: rotation wait 600 s, two heals per call) | 150 | 147 | 3 | **0** | 43, 100, 137 | 0 → 6 | 608 s | **PASS** | PASS: every call answered with its own marker; 3 heals of 36.8, 39.4 and 43.9 s |
 | sandbox `hammer/` | before the F7 fix | 150 | 146 | 4 | **0** | 43, 46, 85, 128 | 4 → 12 | 786 s | **PASS** | PASS |
 | sandbox `hammer-final/` | before the rotation-detection fix | 44 attempted (stopped) | 40 | 1 | **3** | 1, 42, 43, 44 | 12 → 3 | 1218 s | FAIL | stopped by the rule after three failures in a row |
 | sandbox `hammer-final-2/` | `d7257c0` (final code) | 48 attempted (stopped) | 45 | 0 | **3** | 46, 47 (call 48 failed without the wall) | 2 → 3 | about 21 min | FAIL | stopped by the rule after three failures in a row; the app held 16, then 18 exits as burned |
@@ -242,6 +244,10 @@ What the timings show:
   can fall while a heal waits, which hid a rotation in the sandbox (12 → 1 with a rotation
   112 s into the wait). Since `2b863b5` a rotation is detected by the newest time in the
   cumulative `history[]`, and the ledger is read once more when the wait ends.
+- A burned stretch on a runner can outlast one heal: in `53129260847` call 136 met three
+  walled exits in a row and call 137 no rotation for 600 s, and the pool recovered 25 s
+  later. Since `b934289` a call gets a second heal (`WAZI_SMOKE_HEAL_TRIES`, 2) before it
+  is failed; `53132322456` passed 150 of 150 on that code without needing it.
 - The template's 240 s rotation wait is too short for a runner whose app takes a few
   minutes to find an exit: in `53124736103` the rotation for call 40 landed at 250 s, 11 s
   after the heal gave up; the bounce that followed landed on the burned exit and the call
@@ -263,7 +269,7 @@ What the timings show:
 | F4 | the 240 s rotation wait can be shorter than the app needs | the default wait is 600 s; the fallback bounce is retried, a rotated-to walled exit no longer ends the heal, and a rotation is detected by time. Still a fixed number | GitHub `53124736103` (a rotation at 250 s lost by a 240 s wait); `hammer-final` (fallback bounce verified call 1); `test_heal.sh` S6, S9, S13 |
 | F5 | two runs share one evidence folder; a stale summary sits beside new files | fixed: a lock per folder; the previous run's files are archived | `test_smoke_harness.sh` H5, H6; seeds `harness-no-lock`, `harness-no-archive` |
 | F6 | nothing stops a run that keeps failing | fixed: stop after `WAZI_SMOKE_MAX_FAILS` (3) failures in a row | `hammer-final` stopped at call 44; H4; seed `harness-no-stop-rule` |
-| F7 | (new, phase 1) a rotated-to exit can already be at the wall | fixed: up to `WAZI_HEAL_MAX_EXITS` (3) exits, each given-up exit recorded | GitHub `53088972289`; S9, S10; seeds `heal-one-exit`, `heal-reexit-without-rotation` |
+| F7 | (new, phase 1) a rotated-to exit can already be at the wall | fixed: up to `WAZI_HEAL_MAX_EXITS` (3) exits, each given-up exit recorded; a call gets a second heal when the first ends on walled exits | GitHub `53088972289` (found), `53129260847` (three walled exits in a row, live); S9, S10, H8, H9; seeds `heal-one-exit`, `heal-reexit-without-rotation`, `harness-one-heal-per-call` |
 | F8 | (new, phase 1) the rolling rotation count can shrink and hide a rotation | fixed: detection by the newest rotation time; a final read after the wait | `hammer-final`; S13; seed `rotation-by-count` |
 | F9 | (new, phase 1) event lines were stamped after their slow field reads, so `seconds` disagreed with the timestamps by 0.9 s on GitHub | fixed: fields first, stamp last; shell-only time arithmetic | S11, S12; seeds `heal-t0-before-begin-stamp`, `events-stamp-after-reads` |
 
@@ -271,8 +277,8 @@ What the timings show:
 
 | Check | Runs | Expectations / cases | Seeded defects that make it fail |
 |---|---|---|---|
-| `verify/test_heal.sh` | the real `start_wazi_app.sh` and the unmodified upstream template on a fake machine | 78 | 11 |
-| `verify/test_smoke_harness.sh` | the real `wazi_quota_smoke.sh` on the fake machine | 42 | 5 |
+| `verify/test_heal.sh` | the real `start_wazi_app.sh` and the unmodified upstream template on a fake machine | 78 | 13 |
+| `verify/test_smoke_harness.sh` | the real `wazi_quota_smoke.sh` on the fake machine | 52 | 6 |
 | `verify/test_patterns.sh` | the pattern table, the real wall text from a receipt, every consumer | 42 | 6 |
 | `verify/test_doctor.sh` | `rift doctor` on planted faults and on `--only` spellings | 30 | 3 |
 | `scripts/test_events_evidence.py` | the events validator | 29 tests | 6 |

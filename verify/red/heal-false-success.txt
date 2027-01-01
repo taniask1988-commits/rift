@@ -1,4 +1,4 @@
-# red run for heal-false-success, seeded by scripts/seed_red.py from bb89cb7
+# red run for heal-false-success, seeded by scripts/seed_red.py from b934289
 # defect: the heal reports verified on any verdict except the wall
 # file: .github/scripts/start_wazi_app.sh
 # command (in a git-archive copy): UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh

@@ -1,0 +1,4 @@
+heal: heal.verified in 36.8s, exits=1, probes=1 ['ok'], exit 104.28.201.158 (WARP built-in (MASQUE))
+heal: heal.verified in 39.4s, exits=1, probes=1 ['ok'], exit 104.28.201.155 (WARP built-in (MASQUE))
+heal: heal.verified in 43.9s, exits=1, probes=1 ['ok'], exit 104.28.233.157 (WARP built-in (MASQUE))
+EVENTS VERDICT: PASS (3 heal(s))

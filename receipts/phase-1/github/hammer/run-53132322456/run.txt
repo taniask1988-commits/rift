@@ -1,0 +1,6 @@
+run_id: 53132322456
+branch: phase-1
+commit: b934289 (the shipped smoke script and heal: rotation wait 600 s, two heals per call)
+workflow: Wazi Quota Smoke (workflow_dispatch, calls=150)
+started: 2027-01-01T11:31:01Z
+result: success
