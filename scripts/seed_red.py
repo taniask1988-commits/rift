@@ -154,12 +154,10 @@ DEFECTS = [
 '''),
     dict(id="heal-no-gateway-wait", file=LIFECYCLE, cmd=HEAL,
          what="the heal probes before the gateway carries traffic",
-         old='''    bounce || return 1
-    wait_for_gateway || true
+         old='''    wait_for_gateway || true
     try=1
 ''',
-         new='''    bounce || return 1
-    try=1  # SEEDED: no gateway wait
+         new='''    try=1  # SEEDED: no gateway wait
 '''),
     # phase 1: the pattern table
     dict(id="patterns-order", file=PATTERN_TABLE, cmd=PATTERNS,
