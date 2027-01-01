@@ -190,7 +190,7 @@ real scripts against a scripted fake engine and fake app. Receipts live under
 |---|---|---|---|---|---|---|---|---|---|---|
 | GitHub `53088972289` | before the F7 fix | 150 | 145 | 4 | **1** | 40, 41, 63, 93, 141 | 0 → 9 | 741 s | FAIL | call 40 lost: the rotated-to exit was already at the wall (F7) |
 | GitHub `53096405162` | `79d426f` | 150 | 147 | 3 | **0** | 39, 86, 127 | 0 → 6 | 524 s | **PASS** | PASS: every call answered with its own marker |
-| GitHub `53102642410` | `2b863b5` (final) | see `github/hammer/run-53102642410/` | | | | | | | | |
+| GitHub `53102642410` | `2b863b5` (final code) | 150 | 146 | 4 | **0** | 39, 41, 89, 137 | 0 → 8 | 1139 s | **PASS** | PASS: every call answered with its own marker |
 | sandbox `hammer/` | before the F7 fix | 150 | 146 | 4 | **0** | 43, 46, 85, 128 | 4 → 12 | 786 s | **PASS** | PASS |
 | sandbox `hammer-final/` | before the rotation-detection fix | 44 attempted (stopped) | 40 | 1 | **3** | 1, 42, 43, 44 | 12 → 3 | 1218 s | FAIL | stopped by the rule after three failures in a row |
 
@@ -214,6 +214,10 @@ a new sandbox, or this one after the burned exits expire.
 | GitHub `53096405162` | 39 | 38.3 | 10 s (observed) | 16 s | verified, first probe |
 | GitHub `53096405162` | 86 | 40.8 | 10 s | 20 s | verified, first probe |
 | GitHub `53096405162` | 127 | 54.9 | 10 s | 34 s | verified, first probe |
+| GitHub `53102642410` | 39 | 159.9 | 30 s | 60 s, timed out | verified: the probe waited 61 s for the gateway, then answered |
+| GitHub `53102642410` | 41 | 57.9 | 25 s | 20 s | verified, first probe |
+| GitHub `53102642410` | 89 | 318.1 | 130 s | 60 s, timed out | verified on the **second** probe (the first ran 88 s and did not answer) |
+| GitHub `53102642410` | 137 | 215.8 | 20 s | 60 s, timed out | verified on the **second** probe (the first hit the 120 s probe timeout) |
 | GitHub `53088972289` | 40 | 36.3 | 10 s | 16 s | **failed**: the exit already answered with the wall (F7) |
 | GitHub `53088972289` | 41 | 163.2 | 25 s | 60 s, timed out | verified: the probe itself answered after 70 s |
 | GitHub `53088972289` | 63, 93, 141 | 47.8, 43.5, 49.7 | 15, 10, 10 s | 22, 22, 28 s | verified, first probe |
@@ -234,16 +238,21 @@ What the timings show:
   can fall while a heal waits, which hid a rotation in the sandbox (12 → 1 with a rotation
   112 s into the wait). Since `2b863b5` a rotation is detected by the newest time in the
   cumulative `history[]`, and the ledger is read once more when the wait ends.
-- An average answered call takes 2.5 s on GitHub (max 9.7 s) [O, `events.jsonl`].
+- On a runner where the gateway is slow to come up (`53102642410`: more than 60 s after
+  three of four bounces) the heal is as long as the probe needs, and the probe retry is
+  what saves the call: two of four heals verified on the second probe, the case the
+  template lost (F1). Heals on that runner took 58–318 s; on `53096405162`, 38–55 s.
+- An average answered call takes 2.5 s on GitHub (max 9.7 s) [O, `events.jsonl` of
+  `53096405162`].
 
 ## Findings, after phase 1
 
 | # | Phase-0 finding | After phase 1 | Proven by |
 |---|---|---|---|
-| F1 | the heal probes once after a bounce and gives up | fixed: up to `WAZI_HEAL_PROBE_TRIES` (3) probes | `test_heal.sh` S2–S4; seeds `heal-gives-up`, `heal-false-success` |
+| F1 | the heal probes once after a bounce and gives up | fixed: up to `WAZI_HEAL_PROBE_TRIES` (3) probes | GitHub `53102642410` (two heals verified on the second probe); `test_heal.sh` S2–S4; seeds `heal-gives-up`, `heal-false-success` |
 | F2 | a transient non-quota failure is not retried | fixed: one retry of the same call | `test_smoke_harness.sh` H3; seed `harness-no-transient-retry` |
 | F3 | the gateway resets connections while the engine port answers | mitigated: the gateway wait before every probe; the probe decides | `test_heal.sh` S2; seed `heal-no-gateway-wait`; GitHub heals above |
-| F4 | the 240 s rotation wait can be shorter than the app needs | softened, not removed: the wait is still a fixed number; the fallback bounce is retried, a rotated-to walled exit no longer ends the heal, and a rotation is detected by time | `hammer-final` (fallback bounce verified call 1); `test_heal.sh` S6, S9, S13 |
+| F4 | the 240 s rotation wait can be shorter than the app needs | softened, not removed: the wait is still a fixed number; the fallback bounce is retried, a rotated-to walled exit no longer ends the heal, and a rotation is detected by time | `hammer-final` (fallback bounce verified call 1); GitHub `53102642410` (one rotation wait of 130 s); `test_heal.sh` S6, S9, S13 |
 | F5 | two runs share one evidence folder; a stale summary sits beside new files | fixed: a lock per folder; the previous run's files are archived | `test_smoke_harness.sh` H5, H6; seeds `harness-no-lock`, `harness-no-archive` |
 | F6 | nothing stops a run that keeps failing | fixed: stop after `WAZI_SMOKE_MAX_FAILS` (3) failures in a row | `hammer-final` stopped at call 44; H4; seed `harness-no-stop-rule` |
 | F7 | (new, phase 1) a rotated-to exit can already be at the wall | fixed: up to `WAZI_HEAL_MAX_EXITS` (3) exits, each given-up exit recorded | GitHub `53088972289`; S9, S10; seeds `heal-one-exit`, `heal-reexit-without-rotation` |

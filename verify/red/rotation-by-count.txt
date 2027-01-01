@@ -1,0 +1,25 @@
+# red run for rotation-by-count, seeded by scripts/seed_red.py from b637993
+# defect: a rotation is detected by the length of the rolling rotations[] window, which can shrink while the heal waits
+# file: .github/scripts/start_wazi_app.sh
+# command (in a git-archive copy): UPSTREAM_START_SCRIPT=/home/z/projects/draft-d1253ea1-e9ca-4909-bad3-cd73d6a23c9f/rift/../sources/wazi-code-actions-template/.github/scripts/start_wazi_app.sh bash verify/test_heal.sh
+# exit: 1
+FAIL rotation-by-count (exit 1): FAIL rotation completed printed: got '0', want '1'
+upstream reference: the template with its app process pattern suffixed -fake (no other change)
+=== heal scenarios: ours (phase 1) vs upstream template c909c57e, same fake machine ===
+S1 first probe answers
+S2 first probe fails empty, second answers (finding F1)
+S3 two probes fail, third answers
+S4 probe budget exhausted (3 tries, engine answers on the 4th)
+S5 wall with no rotation observed (no next exit; upstream's text plus the burned-exit count)
+S6 rotation timeout, then a probe that needs a retry
+S7 rotation observed
+S9 the first exit is already at the wall (finding F7): move to the next rotation
+S10 exit budget exhausted (2 exits, all at the wall)
+S11 slow machine: seconds agree with the line's own timestamp
+S12 slow at the end: seconds agree with the line's own timestamp
+S13 the rolling rotation count shrinks while the heal waits
+  FAIL rotation completed printed: got '0', want '1'
+  FAIL no timeout declared: got '1', want '0'
+  FAIL event rotation.observed: got '0', want '1'
+S8 events carry no credential
+=== 68 expectations hold, 3 failed ===

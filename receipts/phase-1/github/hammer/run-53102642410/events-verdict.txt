@@ -1,0 +1,5 @@
+heal: heal.verified in 159.9s, exits=1, probes=1 ['ok'], exit 104.28.228.78 (WARP built-in (MASQUE))
+heal: heal.verified in 57.9s, exits=1, probes=1 ['ok'], exit 104.28.228.80 (WARP built-in (MASQUE))
+heal: heal.verified in 318.1s, exits=1, probes=2 ['other', 'ok'], exit 104.28.196.76 (WARP built-in (MASQUE))
+heal: heal.verified in 215.8s, exits=1, probes=2 ['other', 'ok'], exit 2a09:bac5:c82a:32aa::50c:76 (WARP built-in (WireGuard))
+EVENTS VERDICT: PASS (4 heal(s))
