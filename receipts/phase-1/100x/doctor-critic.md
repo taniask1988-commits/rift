@@ -46,3 +46,47 @@ without saying whether they are good enough; the Java version is printed twice.
 Not changed: the egress line still reports `autoRotate` as the app reports it. The probe
 line now says the egress line tells how many exits the app holds as burned, which is the
 explanation for a window that is not rotated away.
+
+---
+
+# Doctor bar: blind critic, round 2 (2027-01-01, after review round 1, finding F14)
+
+## Setup
+
+- Output A: `bash .github/scripts/rift_doctor.sh` on a healthy sandbox (probe answered in
+  3.4 s, exit 0), with every project and product name replaced by a generic word
+  (`grep -ci "rift\|wazi\|opencode\|warp\|xvfb"` on the text given to the critic: 0).
+- Output B: the same `flutter doctor -v` example as round 1. It names its own tool in every
+  category line; that cannot be stripped without altering the fetchable reference, so the
+  comparison stays asymmetric in that one respect and the critic was told so.
+- Critic: a different fresh-context agent (general-purpose, the only model available in
+  this session), told not to look either tool up, to pick one winner and name the biggest
+  gap in each. It was not told which output is RIFT's.
+
+## Verdict (the critic's words, condensed)
+
+Winner: A (RIFT's doctor).
+
+Why: A gives one line per check; six of its ten lines report a live result with its value
+("sha256 … matches the patched CLI", "answered FC_OK in 3.4s"); the ten-second read is
+eleven lines; it closes with an explicit verdict matched by exit code 0, so a complete run
+is distinguishable from a truncated one; a failure promises to be the same "name: observed"
+line under a different marker. B takes 25 lines for six categories and says what is
+installed and where, not whether it works; as shown it ends on a device line with no verdict.
+
+Biggest remaining gap in the winner (A): the one-line grammar leaves no slot for "what to
+do next", and the egress line is a key=value dump of about 120 columns. (In fact a failing
+check prints a `fix:` line under it, which the critic could not see in a healthy output;
+the egress line's length stands.)
+
+Biggest remaining gap in the loser (B): no check exercises the toolchain; versions are
+read from disk, so an installed but broken Xcode passes like a working one.
+
+Provenance: the critic recognised B as the widely used tool from its own text ("near
+certain") and took A by elimination; so this round was blind as to A and could not be blind
+as to B.
+
+## Result
+
+Two rounds, two picks of our output. The gap named in round 1 (the fix line) was fixed
+before round 2; the gap named in round 2 (the egress line's length) is open.
