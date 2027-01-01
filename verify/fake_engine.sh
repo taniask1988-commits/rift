@@ -46,6 +46,10 @@ case "$verdict" in
     esac
     exit 0 ;;
   wall)
+    # With FAKE_WALL_ROTATES the engine's wall answer makes the app rotate, as
+    # the real app does when its watchdog sees the limit: the next rotation is
+    # requested by the probe that needs it, not by a clock.
+    [ -n "${FAKE_WALL_ROTATES:-}" ] && [ -n "${FAKE_ROTATE_TRIGGER:-}" ] && : > "$FAKE_ROTATE_TRIGGER"
     printf '\033[91m\033[1mError: \033[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.\n' >&2
     exit 1 ;;
   err:*) printf '%s\n' "${verdict#err:}" >&2; exit 1 ;;

@@ -190,13 +190,14 @@ expect "event rotation.observed exit_ip" "$(event_field "$T/ours.jsonl" rotation
 
 # S9: finding F7. The exit the first rotation lands on already answers with the
 # wall (GitHub run 53088972289, call 40). The heal must move to the next
-# rotation, bounce again and verify there. Triggers at 2 s and 8 s: one rotation
-# per app launch, and each bounce launches a new fake app. The template gives
-# up on the first exit and loses the call.
+# rotation, bounce again and verify there. The first rotation comes from a
+# trigger 2 s in; every later one is requested by the probe that answers wall
+# (FAKE_WALL_ROTATES), as the real app rotates when it sees the limit. The
+# template gives up on the first exit and loses the call.
 run_env "$UPSTREAM" "$T/up.jsonl" wall ok; up_rc=$?
-( sleep 2; : > "$T/rotate-now"; sleep 6; : > "$T/rotate-now" ) &
+( sleep 2; : > "$T/rotate-now" ) &
 TRIGGER_PID=$!
-KEEP_ROTATE_TRIGGER=1 WAZI_ROTATION_WAIT_S=20 run_env "$OURS" "$T/ours.jsonl" wall ok; ours_rc=$?
+KEEP_ROTATE_TRIGGER=1 FAKE_WALL_ROTATES=1 WAZI_ROTATION_WAIT_S=20 run_env "$OURS" "$T/ours.jsonl" wall ok; ours_rc=$?
 wait "$TRIGGER_PID" 2>/dev/null
 echo "S9 the first exit is already at the wall (finding F7): move to the next rotation"
 expect "exit (ours)" "$ours_rc" "0"
@@ -221,10 +222,10 @@ PY
 expect "events validate" "$(python3 -I "$ROOT/scripts/events_evidence.py" "$T/ours.jsonl" >/dev/null 2>&1 && echo yes || echo no)" "yes"
 
 # S10: every exit is at the wall and the exit budget (2 here) runs out: failed,
-# with exactly one bounce per allowed exit, and no fourth probe.
-( sleep 2; : > "$T/rotate-now"; sleep 6; : > "$T/rotate-now" ) &
+# with exactly one bounce per allowed exit, and no third probe.
+( sleep 2; : > "$T/rotate-now" ) &
 TRIGGER_PID=$!
-KEEP_ROTATE_TRIGGER=1 WAZI_ROTATION_WAIT_S=20 WAZI_HEAL_MAX_EXITS=2 run_env "$OURS" "$T/ours.jsonl" wall wall wall wall; ours_rc=$?
+KEEP_ROTATE_TRIGGER=1 FAKE_WALL_ROTATES=1 WAZI_ROTATION_WAIT_S=20 WAZI_HEAL_MAX_EXITS=2 run_env "$OURS" "$T/ours.jsonl" wall wall wall wall; ours_rc=$?
 wait "$TRIGGER_PID" 2>/dev/null
 echo "S10 exit budget exhausted (2 exits, all at the wall)"
 expect "exit (ours)" "$ours_rc" "1"
